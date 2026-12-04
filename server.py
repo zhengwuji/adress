@@ -15,6 +15,7 @@ import sys
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8790
@@ -59,17 +60,42 @@ class Handler(SimpleHTTPRequestHandler):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _raw_json(self, body_str, code=200):
+        body = body_str.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/api/ping":
+        parsed = urlsplit(self.path)
+        route = parsed.path
+        if route == "/api/ping":
             return self._json({"ok": True, "updater": True})
-        if self.path == "/api/client-context":
+        if route == "/api/client-context":
             return self._json({"ok": True, "ip": self.client_address[0], "local": True})
-        if self.path == "/api/update/status":
+        if route == "/api/generate":
+            try:
+                proc = subprocess.run(
+                    ["node", str(ROOT / "tools" / "api_generate.mjs"), parsed.query],
+                    cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=10
+                )
+                if proc.returncode != 0:
+                    return self._json({"ok": False, "error": proc.stderr.strip() or "generate failed"}, 500)
+                out = json.loads(proc.stdout)
+                return self._raw_json(out["body"], out.get("status", 200))
+            except Exception as e:
+                return self._json({"ok": False, "error": str(e)}, 500)
+        if route == "/api/update/status":
             with _lock:
                 return self._json({k: (list(v) if isinstance(v, list) else v) for k, v in _state.items()})
         return super().do_GET()

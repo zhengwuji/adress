@@ -5,6 +5,8 @@
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const CC = require("../js/cc_core.js");
+const ID = require("../js/id_core.js");
+const NAMES = require("../js/names.js");
 
 let passed = 0, failed = 0;
 const problems = [];
@@ -136,6 +138,104 @@ for (const cc of Object.keys(CC.IBAN_SPECS)) {
   const short = CC.validate("123");
   check(short.valid === false, "validate too-short");
   console.log("validate() path ok");
+}
+
+/* ---------- 7. ID_CORE 各国证件号算法不变量 ---------- */
+{
+  // US SSN & EIN
+  for (let i = 0; i < 300; i++) {
+    const ssn = ID.makeUsSsn(rng);
+    const m = /^(\d{3})-(\d{2})-(\d{4})$/.exec(ssn);
+    if (!check(m && +m[1] >= 1 && +m[1] <= 899 && +m[1] !== 666 && +m[2] >= 1 && +m[3] >= 1, `US SSN invalid ${ssn}`)) break;
+    const ein = ID.makeUsEin(rng);
+    if (!check(/^\d{2}-\d{7}$/.test(ein), `US EIN invalid ${ein}`)) break;
+  }
+  // CN 18 位身份证 MOD 11-2 + 生日/性别一致性
+  for (let i = 0; i < 300; i++) {
+    const g = i % 2 === 0 ? "Male" : "Female";
+    const id = ID.makeCnId(rng, { region: "Guangdong", dob: "1995-08-19", gender: g });
+    const okLen = /^\d{17}[\dX]$/.test(id);
+    const okDob = id.slice(6, 14) === "19950819";
+    const okSex = ((+id[16]) % 2 === 1) === (g === "Male");
+    const okChk = ID.cnIdCheckDigit(id.slice(0, 17)) === id[17];
+    if (!check(okLen && okDob && okSex && okChk, `CN ID invalid ${id}`)) break;
+  }
+  // CA SIN Luhn
+  for (let i = 0; i < 200; i++) {
+    const sin = ID.makeCaSin(rng).replace(/-/g, "");
+    if (!check(sin.length === 9 && CC.luhnValid(sin), `CA SIN luhn fail ${sin}`)) break;
+  }
+  // BR CPF 双 MOD 11
+  for (let i = 0; i < 200; i++) {
+    const cpf = ID.makeBrCpf(rng).replace(/\D/g, "");
+    const d = cpf.split("").map(Number);
+    const c1 = (d.slice(0, 9).reduce((a, v, idx) => a + v * (10 - idx), 0) * 10) % 11 % 10;
+    const c2 = (d.slice(0, 10).reduce((a, v, idx) => a + v * (11 - idx), 0) * 10) % 11 % 10;
+    if (!check(cpf.length === 11 && c1 === d[9] && c2 === d[10], `BR CPF fail ${cpf}`)) break;
+  }
+  // DE Steuer-ID ISO 7064 MOD 11,10
+  for (let i = 0; i < 200; i++) {
+    const tid = ID.makeDeSteuerId(rng).replace(/\s/g, "");
+    let prod = 10;
+    for (let j = 0; j < 10; j++) {
+      let sum = (+tid[j] + prod) % 10;
+      if (sum === 0) sum = 10;
+      prod = (2 * sum) % 11;
+    }
+    let chk = 11 - prod;
+    if (chk === 10) chk = 0;
+    if (!check(tid.length === 11 && chk === +tid[10], `DE Steuer-ID fail ${tid}`)) break;
+  }
+  // JP My Number MOD 11
+  for (let i = 0; i < 200; i++) {
+    const mn = ID.makeJpMyNumber(rng).replace(/-/g, "");
+    let sum = 0;
+    for (let n = 1; n <= 11; n++) sum += (+mn[11 - n]) * (n <= 6 ? n + 1 : n - 5);
+    const rem = sum % 11;
+    const chk = rem <= 1 ? 0 : 11 - rem;
+    if (!check(mn.length === 12 && chk === +mn[11], `JP MyNumber fail ${mn}`)) break;
+  }
+  // AU TFN MOD 11
+  const tfnW = [1, 4, 3, 7, 5, 8, 6, 9, 10];
+  for (let i = 0; i < 200; i++) {
+    const tfn = ID.makeAuTfn(rng).replace(/\s/g, "");
+    const sum = tfn.split("").reduce((a, ch, idx) => a + (+ch) * tfnW[idx], 0);
+    if (!check(tfn.length === 9 && sum % 11 === 0, `AU TFN fail ${tfn}`)) break;
+  }
+  // NL BSN 11-proef
+  for (let i = 0; i < 200; i++) {
+    const bsn = ID.makeNlBsn(rng);
+    let sum = 0;
+    for (let j = 0; j < 8; j++) sum += (+bsn[j]) * (9 - j);
+    sum -= (+bsn[8]);
+    if (!check(bsn.length === 9 && sum % 11 === 0, `NL BSN fail ${bsn}`)) break;
+  }
+  // TR TCKN
+  for (let i = 0; i < 200; i++) {
+    const tc = ID.makeTrTckn(rng);
+    const d = tc.split("").map(Number);
+    const d10 = (((d[0] + d[2] + d[4] + d[6] + d[8]) * 7 - (d[1] + d[3] + d[5] + d[7])) % 10 + 10) % 10;
+    const d11 = d.slice(0, 10).reduce((a, b) => a + b, 0) % 10;
+    if (!check(tc.length === 11 && d[9] === d10 && d[10] === d11, `TR TCKN fail ${tc}`)) break;
+  }
+  // 36 国地理上下文 & 电话 E.164 & 导出格式
+  for (const cc of Object.keys(NAMES.COUNTRIES)) {
+    const geo = ID.getGeoContext(cc, 34, -118, cc === "US" ? "CA" : null);
+    if (!check(Boolean(geo.ianaTz && geo.acceptLanguage && geo.currency && geo.symbol), `geo missing ${cc}`)) break;
+    const pv = ID.formatPhoneVariants("(415) 555-0199", cc);
+    if (!check(pv.e164.startsWith("+") && /^\d+$/.test(pv.digits), `phone variants fail ${cc}`)) break;
+  }
+  // CSV 转义 / SQL 转义 / HTML 转义 / Bookmarklet
+  const sampleRec = [{ id: "1", countryCode: "US", fullName: 'O\'Brien, "Bob"', street: "123 Main St", city: "Austin", stateFull: "Texas", zip: "78701", phone: "+15125550100", email: "a@b.com", nationalId: "123-45-6789", cardType: "Visa", cardNumber: "4242", cardExpiry: "12/30", cardCvv: "123" }];
+  const csv = ID.toCsv(sampleRec, ["fullName"]);
+  check(csv.includes('"O\'Brien, ""Bob"""'), "CSV quote escaping");
+  const sql = ID.toSqlInserts(sampleRec, "users", ["fullName"]);
+  check(sql.includes("'O''Brien, \"Bob\"'"), "SQL quote escaping");
+  const md = ID.toMarkdownTable(sampleRec, ["fullName", "zip"]);
+  check(md.includes("| Full Name | Postal Code |"), "Markdown header");
+  check(ID.escHtml('<script>"x"</script>') === "&lt;script&gt;&quot;x&quot;&lt;/script&gt;", "HTML escaping");
+  check(ID.buildBookmarkletCode(sampleRec[0]).startsWith("javascript:"), "Bookmarklet prefix");
+  console.log("ID_CORE (SSN/CN-ID/SIN/CPF/Steuer-ID/MyNumber/TFN/BSN/TCKN + Geo + Export) ok");
 }
 
 /* ---------- 结果 ---------- */

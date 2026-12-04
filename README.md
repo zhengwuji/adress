@@ -8,8 +8,15 @@
 
 ## ✨ 核心功能与亮点
 
-- 🌐 **全球 36 国真实城市/邮编库**：涵盖北美、欧洲、东亚、东南亚、大洋洲、拉美与中东，数据源自 GeoNames（CC BY 4.0）与美国人口普查局 ZCTA Gazetteer，真实准确。
-- 📍 **智能 IP 区域预选与定位生成**：支持自动识别当前节点/代理的公网出口 IP 或手动输入 IPv4/IPv6，自动匹配同省同城真实地址，跨境电商与账号防风控必备。
+- 🌐 **全球 36 国按需分包加载**：首屏仅加载核心包 `js/data/core_us.js`（~251KB，体积直降 74%），切换国家毫秒级按需拉取 `js/data/cc/{CC}.json`，`file://` 离线打开自动回退全量包。
+- 📍 **智能 IP 区域预选与地理闭环**：支持自动识别代理/公网出口 IP 或手动输入 IPv4/IPv6，自动匹配同省同城真实地址、**IANA 时区 + UTC 偏移**、**`Accept-Language`** 与**36 国本地货币**。
+- 🪪 **各国合规格式测试证件号**：内置美国 SSN/EIN、中国 18 位身份证（ISO 7064 MOD 11-2 且联动省/生日/性别）、英国 NINO、加拿大 SIN（Luhn）、德国 Steuer-ID（MOD 11,10）、巴西 CPF（双 MOD 11）、日本 My Number、法国 NIR、澳洲 TFN、西班牙 DNI、荷兰 BSN、波兰 PESEL、土耳其 TCKN 等（仅用于表单校验测试）。
+- 💳 **15 品牌真实 IIN 测试卡 + 支付网关沙箱卡 + 校验器**：覆盖 Visa/MasterCard/Amex/银联/JCB/Discover/Elo/Hipercard/Dankort/RuPay/Mir/Troy 等 15 品牌，新增 **Stripe / Braintree / Adyen 官方沙箱测试卡** Tab，内置 Luhn/IIN 校验器与 IBAN/ABA/SWIFT 银行账号。
+- 🔒 **字段锁定 & 可复现 Seed 分享链接**：支持锁定全名/街道/城市/邮编/电话/邮箱/测试卡后仅刷新其余字段；可视化 Seed 栏一键复现并复制分享链接。
+- 📋 **Google 账单地址表单 + 一键填表 Bookmarklet**：点击任意输入格直接复制；新增零安装 **⚡ 一键填表书签**，拖到浏览器书签栏即可在外部网页自动填充表单。
+- 🌙 **深色模式 & 电话多格式切换**：支持浅色/深色模式一键切换（自动跟随系统）；电话支持 **本地 / E.164 / 纯数字** 一键切换复制。
+- 🚀 **REST JSON API (`GET /api/generate`)**：Cloudflare Pages Functions 与本地 `server.py` 均提供标准 JSON 接口（支持 `country`、`count`、`seed`、`state`、`city`、`free=1`、`zip4=1`、`unit=1`）；批量生成支持自定义字段勾选并导出 **CSV / JSON / SQL `INSERT` / Markdown 表格**。
+- 🛠️ **工程自动化脚本**：`python tools/split_data.py` 生成按需分包，`python tools/sync_pages.py` 一键哈希校验同步至 `Workers 和 Pages/`，`node tools/test_gen.mjs` 跑 128,000+ 项数学不变量单测。
 - 👤 **完整数字身份与虚拟指纹**：
   - **基本生理信息**：全名、性别、生日、年龄、星座、头发颜色、血型、身高/体重/BMI 计算、最高学历。
   - **就业与财务**：职业、所属公司、部门级别、合理币种预估月薪、银行支票账户、模拟消费交易明细。

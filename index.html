@@ -4,9 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>美国与全球真实地址生成器 - 多国身份、住宅地址、账单表单与数字指纹</title>
-<meta name="description" content="全功能真实多国地址与身份信息生成器：支持全球36国真实城市/邮编/住宅地址、IP区域归属地精准生成、Google账单地址表单逐格复制、虚拟网络数字指纹、高德/谷歌双地图与中英拼音对照。">
+<meta name="description" content="全功能真实多国地址与身份信息生成器：支持全球36国真实城市/邮编/住宅地址、IP区域归属地精准生成、Google账单地址表单与一键填表书签、合规测试证件号、支付网关沙箱卡、高德/谷歌双地图与中英拼音对照。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 16 10a2.5 2.5 0 0 1 0 5.5z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=20261112e">
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem("addr_theme");
+    var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  } catch(e){}
+})();
+</script>
+<link rel="stylesheet" href="css/style.css?v=20261205a">
 </head>
 <body>
 
@@ -34,13 +43,17 @@
     <symbol id="i-city" viewBox="0 0 24 24"><path d="M15 9V5.83a1 1 0 0 0-.47-.85l-3-1.9a1 1 0 0 0-1.53.85V9H2v13h20V9h-7zm-8 9H5v-2h2v2zm0-4H5v-2h2v2zm5 4h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V8h2v2zm5 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V8h2v2z"/></symbol>
     <symbol id="i-form" viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v3h6V5H5zm8 0v3h6V5h-6zM5 10v3h6v-3H5zm8 0v3h6v-3h-6zM5 15v3h6v-3H5zm8 0v3h6v-3h-6z"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 4.2a1.3 1.3 0 1 1-1.3 1.3A1.3 1.3 0 0 1 12 6.2zm1.6 11.6h-3.2v-1.4h.9v-3.5h-.9v-1.4h2.3v4.9h.9z"/></symbol>
-    <!-- 新增实用图标 -->
     <symbol id="i-crosshair" viewBox="0 0 24 24"><path d="M12 2a1 1 0 0 1 1 1v1.05A8.002 8.002 0 0 1 19.95 11H21a1 1 0 1 1 0 2h-1.05A8.002 8.002 0 0 1 13 19.95V21a1 1 0 1 1-2 0v-1.05A8.002 8.002 0 0 1 4.05 13H3a1 1 0 1 1 0-2h1.05A8.002 8.002 0 0 1 11 4.05V3a1 1 0 0 1 1-1zm0 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
     <symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm0-13a5 5 0 1 0 5 5 5 5 0 0 0-5-5zm0 8a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm0-10v3l2.5 2.5 1.4-1.4L13.5 8.7V7z"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H4V8h16v10zm-12-3h6v2H8v-2zm-2.7-2.7L7.6 10l-2.3-1.3-.9 1.7 1.3.7-1.3.7.9 1.7z"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><path d="M7 14A5 5 0 1 1 12 9c0 .4-.05.79-.14 1.16L18 16.32V19h-2.68v-1.68H13.6V15.6l-1.84-1.84c-.8.78-1.87 1.24-3.76 1.24zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-9.9-1h2.06A3 3 0 0 1 15 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42-1.42l1.41 1.42a1 1 0 0 1-1.41 1.41L4.22 5.64zm12.73 12.73a1 1 0 0 1 1.41-1.41l1.42 1.41a1 1 0 0 1-1.42 1.42l-1.41-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM5.64 19.78a1 1 0 0 1-1.42-1.42l1.42-1.41a1 1 0 1 1 1.41 1.41l-1.41 1.42zm12.73-12.73a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 0 1 1.42 1.42l-1.42 1.41z"/></symbol>
   </defs>
 </svg>
 
@@ -66,6 +79,10 @@
       <a href="#" id="navAbout" data-i18n="nav.about">关于</a>
       <a href="#" id="navApi" data-i18n="nav.api">API指南</a>
       <a href="#" id="navFaq" data-i18n="nav.faq">常见问题</a>
+      <button class="theme-btn" id="themeBtn" type="button" title="切换浅色/深色主题" aria-label="Toggle Theme">
+        <svg class="ic-moon"><use href="#i-moon"/></svg>
+        <svg class="ic-sun"><use href="#i-sun"/></svg>
+      </button>
       <div class="lang-wrap">
         <button class="lang-btn" id="langBtn" aria-haspopup="listbox">
           <svg><use href="#i-globe"/></svg><span data-i18n="nav.lang">语言</span><svg class="caret"><use href="#i-chevron-down"/></svg>
@@ -88,12 +105,12 @@
         <span data-i18n="hero.badge">生成真实格式地址，包含街道、城市、地区、邮编与数字指纹</span>
       </div>
       <h1 data-i18n="hero.title">真实地址生成器</h1>
-      <p class="hero-sub" data-i18n="hero.sub">全球36国真实住宅与商业地址 · 智能IP归属地匹配 · 账单表单逐格复制 · 开发与风控测试</p>
+      <p class="hero-sub" data-i18n="hero.sub">全球36国真实住宅与商业地址 · 智能IP归属地匹配 · 账单表单与一键填表 · 开发与沙箱测试</p>
       <div class="hero-feats">
-        <div class="feat"><svg><use href="#i-city"/></svg><span data-i18n="hero.f1">内置36国真实城市/邮编（GeoNames/Census）</span></div>
-        <div class="feat"><svg><use href="#i-crosshair"/></svg><span data-i18n="hero.f_ip">支持根据代理IP智能匹配同区域真实地址</span></div>
-        <div class="feat"><svg><use href="#i-copy"/></svg><span data-i18n="hero.f2">Google账单表单对齐，点击任意字段即刻复制</span></div>
-        <div class="feat"><svg><use href="#i-map"/></svg><span data-i18n="hero.f3">Google Maps + 高德地图双引擎预览与火星坐标纠偏</span></div>
+        <div class="feat"><svg><use href="#i-city"/></svg><span data-i18n="hero.f1">内置36国真实城市/邮编（按需加载提速74%）</span></div>
+        <div class="feat"><svg><use href="#i-crosshair"/></svg><span data-i18n="hero.f_ip">支持根据代理IP智能匹配同区域真实地址与时区</span></div>
+        <div class="feat"><svg><use href="#i-copy"/></svg><span data-i18n="hero.f2">Google账单表单对齐 + 一键填表书签 + 合规证件号</span></div>
+        <div class="feat"><svg><use href="#i-map"/></svg><span data-i18n="hero.f3">Google Maps / 高德 / OSM 引擎与 15 品牌沙箱卡</span></div>
       </div>
     </div>
     <div class="hero-right">
@@ -108,7 +125,10 @@
           <svg class="ok" id="heroOk"><use href="#i-check-circle"/></svg>
         </div>
         <button class="hero-addr" id="heroAddr" title="点击复制完整地址">--</button>
-        <button class="hero-block" id="heroBlock" type="button"><svg><use href="#i-form"/></svg><span data-i18n="billing.copyBlock">复制地址块</span></button>
+        <div class="hero-card-actions">
+          <button class="hero-block" id="heroBlock" type="button"><svg><use href="#i-form"/></svg><span data-i18n="billing.copyBlock">复制地址块</span></button>
+          <button class="hero-block hero-share" id="btnHeroShare" type="button" title="复制可复现当前身份的分享链接"><svg><use href="#i-share"/></svg><span id="heroSeedBadge">#--</span></button>
+        </div>
         <div class="hero-stats">
           <div class="stat"><strong id="statStates">56</strong><span id="lblStatRegions">可用州</span></div>
           <div class="stat"><strong id="statCities">--</strong><span data-i18n="hero.cities">可用城市</span></div>
@@ -156,7 +176,7 @@
         <svg><use href="#i-radar"/></svg><span data-i18n="ip.detect">使用当前 IP</span>
       </button>
       <div class="ip-field">
-        <input type="text" id="ipInput" placeholder="输入 IPv4 或 IPv6 地址（留空直接识别当前网络出口）" autocomplete="off" spellcheck="false">
+        <input type="text" id="ipInput" data-i18n-placeholder="ip.placeholder" placeholder="输入 IPv4 或 IPv6 地址（留空直接识别当前网络出口）" autocomplete="off" spellcheck="false">
         <button class="btn solid" id="btnGenIp" type="button">
           <svg><use href="#i-bolt"/></svg><span data-i18n="ip.gen">按 IP 区域生成</span>
         </button>
@@ -172,11 +192,13 @@
       <section class="card" id="cardBasic">
         <h2><span class="cicon blue"><svg><use href="#i-user"/></svg></span><span data-i18n="card.basic">基本信息</span></h2>
         <div class="rows">
-          <div class="row"><span class="lb" data-i18n="f.fullName">全名：</span><span class="val" id="f-fullName">--</span><button class="cp" data-copy="fullName" title="复制"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row"><span class="lb" data-i18n="f.fullName">全名：</span><span class="val" id="f-fullName">--</span><button class="lk" data-lock="fullName" title="锁定/解锁"><svg><use href="#i-unlock"/></svg></button><button class="cp" data-copy="fullName" title="复制"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.gender">性别：</span><span class="val" id="f-gender">--</span><button class="cp" data-copy="gender"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.dob">生日：</span><span class="val" id="f-dob">--</span><button class="cp" data-copy="dob"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.age">年龄：</span><span class="val" id="f-age">--</span><button class="cp" data-copy="age"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.zodiac">星座：</span><span class="val" id="f-zodiac">--</span><button class="cp" data-copy="zodiac"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row"><span class="lb" id="lblNationalId" data-i18n="f.nationalId">证件号：</span><span class="val mono" id="f-nationalId">--</span><button class="cp" data-copy="nationalId"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row" id="rowSecondaryId" hidden><span class="lb" id="lblSecondaryId">EIN：</span><span class="val mono" id="f-secondaryId">--</span><button class="cp" data-copy="secondaryId"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.title">称谓：</span><span class="val" id="f-title">--</span><button class="cp" data-copy="title"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.hair">头发颜色：</span><span class="val" id="f-hair">--</span><button class="cp" data-copy="hair"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.blood">血型：</span><span class="val" id="f-blood">--</span><button class="cp" data-copy="bloodType"><svg><use href="#i-copy"/></svg></button></div>
@@ -208,6 +230,9 @@
           <div class="row"><span class="lb" data-i18n="f.password">强密码：</span><span class="val mono" id="f-password">--</span><button class="cp" data-copy="password"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.secQ">密保问题：</span><span class="val" id="f-secQ">--</span><button class="cp" data-copy="securityQuestion"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.secA">密保答案：</span><span class="val" id="f-secA">--</span><button class="cp" data-copy="securityAnswer"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row"><span class="lb" data-i18n="f.timezone">时区：</span><span class="val mono" id="f-timezone">--</span><button class="cp" data-copy="timezone"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row"><span class="lb" data-i18n="f.acceptLang">语言头：</span><span class="val mono" id="f-acceptLang">--</span><button class="cp" data-copy="acceptLanguage"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row"><span class="lb" data-i18n="f.currency">货币：</span><span class="val mono" id="f-currency">--</span><button class="cp" data-copy="currency"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.os">操作系统：</span><span class="val" id="f-os">--</span><button class="cp" data-copy="os"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.ua">User-Agent：</span><span class="val ua-val" id="f-ua" title="浏览器用户代理">--</span><button class="cp" data-copy="userAgent"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.docIp">虚拟 IP：</span><span class="val mono" id="f-docIp">--</span><button class="cp" data-copy="docIp"><svg><use href="#i-copy"/></svg></button></div>
@@ -225,6 +250,7 @@
         <h2>
           <span class="cicon blue"><svg><use href="#i-form"/></svg></span>
           <span data-i18n="card.billing">账单地址表单</span>
+          <button class="hlink asbtn" id="btnBookmarklet" data-i18n="billing.bookmarklet">⚡ 一键填表书签</button>
           <button class="hlink asbtn" id="btnFillForm" data-i18n="billing.fill">一键填入</button>
         </h2>
         <div class="billing-form" id="billingForm">
@@ -283,20 +309,34 @@
         </div>
         <div class="rows">
           <div class="row"><span class="lb" data-i18n="f.country">国家：</span><span class="val" id="f-country">--</span><button class="cp" data-copy="country"><svg><use href="#i-copy"/></svg></button></div>
-          <div class="row"><span class="lb" data-i18n="f.street">街道：</span><span class="val" id="f-street">--</span><button class="cp" data-copy="street"><svg><use href="#i-copy"/></svg></button></div>
-          <div class="row"><span class="lb" data-i18n="f.city">城市：</span><span class="val" id="f-city">--</span><button class="cp" data-copy="city"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row"><span class="lb" data-i18n="f.street">街道：</span><span class="val" id="f-street">--</span><button class="lk" data-lock="street" title="锁定/解锁"><svg><use href="#i-unlock"/></svg></button><button class="cp" data-copy="street"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row"><span class="lb" data-i18n="f.city">城市：</span><span class="val" id="f-city">--</span><button class="lk" data-lock="city" title="锁定/解锁"><svg><use href="#i-unlock"/></svg></button><button class="cp" data-copy="city"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" id="lblState">州：</span><span class="val" id="f-state">--</span><button class="cp" data-copy="state"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" id="lblStateFull">州全名：</span><span class="val" id="f-stateFull">--</span><button class="cp" data-copy="stateFull"><svg><use href="#i-copy"/></svg></button></div>
-          <div class="row"><span class="lb" data-i18n="f.zip">邮编：</span><span class="val" id="f-zip">--</span><button class="cp" data-copy="zip"><svg><use href="#i-copy"/></svg></button></div>
-          <div class="row"><span class="lb" data-i18n="f.phone">电话：</span><span class="val" id="f-phone">--</span><button class="cp" data-copy="phone"><svg><use href="#i-copy"/></svg></button></div>
-          <div class="row"><span class="lb" data-i18n="f.email">邮箱：</span><span class="val" id="f-email">--</span><button class="cp" data-copy="email"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row"><span class="lb" data-i18n="f.zip">邮编：</span><span class="val mono" id="f-zip">--</span><button class="lk" data-lock="zip" title="锁定/解锁"><svg><use href="#i-unlock"/></svg></button><button class="cp" data-copy="zip"><svg><use href="#i-copy"/></svg></button></div>
+          <div class="row">
+            <span class="lb" data-i18n="f.phone">电话：</span>
+            <span class="val mono" id="f-phone">--</span>
+            <div class="mini-seg" id="phoneFmtTabs">
+              <button type="button" class="active" data-phone-fmt="local" data-i18n="phone.local">本地</button>
+              <button type="button" data-phone-fmt="e164">E.164</button>
+              <button type="button" data-phone-fmt="digits" data-i18n="phone.digits">纯数字</button>
+            </div>
+            <button class="lk" data-lock="phone" title="锁定/解锁"><svg><use href="#i-unlock"/></svg></button>
+            <button class="cp" data-copy="phone"><svg><use href="#i-copy"/></svg></button>
+          </div>
+          <div class="row"><span class="lb" data-i18n="f.email">邮箱：</span><span class="val" id="f-email">--</span><button class="lk" data-lock="email" title="锁定/解锁"><svg><use href="#i-unlock"/></svg></button><button class="cp" data-copy="email"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row full-row"><span class="lb" data-i18n="f.fullAddr">单行地址：</span><span class="val" id="f-fullAddr">--</span><button class="cp" data-copy="fullAddress"><svg><use href="#i-copy"/></svg></button></div>
         </div>
       </section>
 
       <!-- 信用卡信息 -->
       <section class="card" id="cardCard">
-        <h2><span class="cicon blue"><svg><use href="#i-card"/></svg></span><span data-i18n="card.credit">信用卡测试信息</span></h2>
+        <h2>
+          <span class="cicon blue"><svg><use href="#i-card"/></svg></span>
+          <span data-i18n="card.credit">信用卡测试信息</span>
+          <button class="lk hlink-lock" data-lock="card" title="锁定/解锁测试卡"><svg><use href="#i-unlock"/></svg></button>
+        </h2>
         <div class="rows">
           <div class="row"><span class="lb" data-i18n="f.cardType">卡片组织：</span><span class="val" id="f-cardType">--</span><button class="cp" data-copy="cardType"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.cardNumber">卡号：</span><span class="val mono" id="f-cardNumber">--</span><button class="cp" data-copy="cardNumber"><svg><use href="#i-copy"/></svg></button></div>
@@ -324,6 +364,7 @@
         <div class="map-foot">
           <p class="map-src" id="streetSrc"></p>
           <div class="map-links">
+            <button type="button" class="hlink asbtn" id="btnAmapKey" data-i18n="map.cfgAmap">⚙ 配置高德 Key</button>
             <a class="hlink" id="gmapsLink" href="#" target="_blank" rel="noopener" data-i18n="map.openGmaps">在 Google Maps 中查看 ↗</a>
             <a class="hlink" id="amapLink" href="#" target="_blank" rel="noopener" data-i18n="map.openAmap" style="display:none">在高德地图查看 ↗</a>
           </div>
@@ -346,6 +387,17 @@
             <button class="btn ghost flex-1" id="btnExport"><svg><use href="#i-download"/></svg><span data-i18n="q.export">JSON</span></button>
             <button class="btn ghost flex-1" id="btnExportCsv"><svg><use href="#i-download"/></svg><span data-i18n="q.exportCsv">CSV</span></button>
           </div>
+          <!-- Seed 种子复现与分享栏 -->
+          <div class="seed-box">
+            <div class="seed-head">
+              <span data-i18n="seed.title">Seed 可复现种子</span>
+              <button type="button" class="hlink asbtn" id="btnShareLink" data-i18n="seed.share">复制分享链接</button>
+            </div>
+            <div class="seed-row">
+              <input type="text" id="seedInput" class="seed-input mono" data-i18n-placeholder="seed.placeholder" placeholder="输入 Seed 复现相同身份" autocomplete="off" spellcheck="false">
+              <button type="button" class="btn soft seed-btn" id="btnApplySeed" data-i18n="seed.apply">复现</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -356,21 +408,21 @@
           <label class="flb" for="comboStateInput" id="lblRegionFilter">选择州</label>
           <div class="combobox-wrap" id="comboStateWrap">
             <div class="combo-input-box">
-              <input type="text" class="combo-input" id="comboStateInput" placeholder="-- 搜索或选择州/省 --" autocomplete="off">
+              <input type="text" class="combo-input" id="comboStateInput" data-i18n-placeholder="flt.anyState" placeholder="-- 搜索或选择州/省 --" autocomplete="off" role="combobox" aria-expanded="false">
               <button type="button" class="combo-arrow" id="comboStateBtn" aria-label="Toggle dropdown"><svg><use href="#i-chevron-down"/></svg></button>
             </div>
             <div class="combo-dropdown" id="comboStateList" hidden></div>
-            <select id="selState" style="display:none"></select>
+            <input type="hidden" id="selState" value="">
           </div>
 
           <label class="flb" for="comboCityInput" data-i18n="flt.city">选择城市</label>
           <div class="combobox-wrap" id="comboCityWrap">
             <div class="combo-input-box">
-              <input type="text" class="combo-input" id="comboCityInput" placeholder="-- 搜索或选择城市 --" autocomplete="off">
+              <input type="text" class="combo-input" id="comboCityInput" data-i18n-placeholder="flt.anyCity" placeholder="-- 搜索或选择城市 --" autocomplete="off" role="combobox" aria-expanded="false">
               <button type="button" class="combo-arrow" id="comboCityBtn" aria-label="Toggle dropdown"><svg><use href="#i-chevron-down"/></svg></button>
             </div>
             <div class="combo-dropdown" id="comboCityList" hidden></div>
-            <select id="selCity" style="display:none"></select>
+            <input type="hidden" id="selCity" value="">
           </div>
 
           <label class="chk">
@@ -385,6 +437,10 @@
             <input type="checkbox" id="chkUnit" checked>
             <span><b data-i18n="flt.unit">美国地址附加公寓/单元号</b><i data-i18n="flt.unitHint">启用后部分美国地址追加 Apt/Suite/Unit 单元号，更贴近真实账单地址</i></span>
           </label>
+          <label class="chk">
+            <input type="checkbox" id="chkZip4">
+            <span><b data-i18n="flt.zip4">美国邮编使用 9 位 ZIP+4</b><i data-i18n="flt.zip4Hint">默认输出标准 5 位邮编（兼容性最高），勾选后输出 ZIP+4 格式</i></span>
+          </label>
           <button class="btn solid full" id="btnRegen"><svg><use href="#i-refresh"/></svg><span data-i18n="q.regen">重新生成</span></button>
         </div>
       </section>
@@ -398,40 +454,61 @@
       </section>
     </div>
 
-    <!-- 信用卡批量生成器（Luhn 合法测试卡）· 通栏 -->
+    <!-- 信用卡批量生成器 & 支付网关沙箱卡 · 通栏 -->
     <section class="card card-wide" id="cardCgen">
-      <h2><span class="cicon blue"><svg><use href="#i-card"/></svg></span><span data-i18n="cgen.title">信用卡批量生成器</span></h2>
-      <div class="cgen-controls">
-        <div class="cgen-field">
-          <label class="cgen-lb" for="cgenType" data-i18n="cgen.type">卡片组织：</label>
-          <select id="cgenType">
-            <option value="Visa">Visa</option>
-            <option value="AmericanExpress">AmericanExpress</option>
-            <option value="ChinaUnionPay">ChinaUnionPay</option>
-            <option value="DinersClub">DinersClub</option>
-            <option value="Discover">Discover</option>
-            <option value="JCB">JCB</option>
-            <option value="MasterCard">MasterCard</option>
-            <option value="Maestro">Maestro</option>
-            <option value="RuPay">RuPay</option>
-            <option value="Mir">Mir</option>
-            <option value="Troy">Troy</option>
-            <option value="UATP">UATP</option>
-            <option value="Elo">Elo</option>
-            <option value="Hipercard">Hipercard</option>
-            <option value="Dankort">Dankort</option>
-          </select>
+      <div class="card-head-bar">
+        <h2><span class="cicon blue"><svg><use href="#i-card"/></svg></span><span data-i18n="cgen.title">信用卡批量生成器</span></h2>
+        <div class="seg-tabs" id="cgenModeTabs">
+          <button type="button" class="seg-tab active" data-cgen-mode="random" data-i18n="cgen.modeRandom">随机 Luhn 生成</button>
+          <button type="button" class="seg-tab" data-cgen-mode="sandbox" data-i18n="cgen.modeSandbox">支付网关沙箱卡 (Stripe / Braintree / Adyen)</button>
         </div>
-        <div class="cgen-field">
-          <label class="cgen-lb" for="cgenQty" data-i18n="cgen.count">生成数量：</label>
-          <input type="number" id="cgenQty" min="1" max="10" value="1" inputmode="numeric">
-        </div>
-        <button class="btn solid cgen-btn" id="cgenBtn"><svg><use href="#i-bolt"/></svg><span data-i18n="cgen.generate">生成</span></button>
-        <button class="btn soft cgen-btn" id="cgenCopyAll"><svg><use href="#i-copy"/></svg><span data-i18n="cgen.copyAll">复制全部</span></button>
-        <button class="btn soft cgen-btn" id="cgenExportCsv"><svg><use href="#i-download"/></svg><span data-i18n="cgen.exportCsv">导出 CSV</span></button>
       </div>
-      <div class="cgen-grid" id="cgenGrid"></div>
-      <p class="cgen-note" data-i18n="cgen.note">卡号按 Luhn 校验位算法生成，有效期 1-5 年、随机持卡人姓名与 CVV，未关联任何金融机构，仅用于开发测试。</p>
+
+      <div id="cgenRandomPanel">
+        <div class="cgen-controls">
+          <div class="cgen-field">
+            <label class="cgen-lb" for="cgenType" data-i18n="cgen.type">卡片组织：</label>
+            <select id="cgenType">
+              <option value="Visa">Visa</option>
+              <option value="AmericanExpress">AmericanExpress</option>
+              <option value="ChinaUnionPay">ChinaUnionPay</option>
+              <option value="DinersClub">DinersClub</option>
+              <option value="Discover">Discover</option>
+              <option value="JCB">JCB</option>
+              <option value="MasterCard">MasterCard</option>
+              <option value="Maestro">Maestro</option>
+              <option value="RuPay">RuPay</option>
+              <option value="Mir">Mir</option>
+              <option value="Troy">Troy</option>
+              <option value="UATP">UATP</option>
+              <option value="Elo">Elo</option>
+              <option value="Hipercard">Hipercard</option>
+              <option value="Dankort">Dankort</option>
+            </select>
+          </div>
+          <div class="cgen-field">
+            <label class="cgen-lb" for="cgenQty" data-i18n="cgen.count">生成数量：</label>
+            <input type="number" id="cgenQty" min="1" max="10" value="1" inputmode="numeric">
+          </div>
+          <button class="btn solid cgen-btn" id="cgenBtn"><svg><use href="#i-bolt"/></svg><span data-i18n="cgen.generate">生成</span></button>
+          <button class="btn soft cgen-btn" id="cgenCopyAll"><svg><use href="#i-copy"/></svg><span data-i18n="cgen.copyAll">复制全部</span></button>
+          <button class="btn soft cgen-btn" id="cgenExportCsv"><svg><use href="#i-download"/></svg><span data-i18n="cgen.exportCsv">导出 CSV</span></button>
+        </div>
+        <div class="cgen-grid" id="cgenGrid"></div>
+        <p class="cgen-note" data-i18n="cgen.note">卡号按 Luhn 校验位算法生成，有效期 1-5 年、随机持卡人姓名与 CVV，未关联任何金融机构，仅用于开发测试。</p>
+      </div>
+
+      <div id="cgenSandboxPanel" hidden>
+        <div class="sandbox-bar">
+          <div class="seg-tabs" id="sandboxGatewayTabs">
+            <button type="button" class="seg-tab active" data-gw="Stripe">Stripe</button>
+            <button type="button" class="seg-tab" data-gw="Braintree">Braintree / PayPal</button>
+            <button type="button" class="seg-tab" data-gw="Adyen">Adyen</button>
+          </div>
+          <span class="sandbox-hint" data-i18n="sandbox.hint">点击任意卡号直接复制 · 均为官方沙箱联调专用测试卡</span>
+        </div>
+        <div class="sandbox-grid" id="sandboxGrid"></div>
+      </div>
     </section>
 
     <!-- 信用卡校验器 · 通栏 -->
@@ -449,7 +526,7 @@
 </main>
 
 <footer class="foot">
-  <p><span data-i18n="foot.disclaimer">本工具生成的所有身份信息、地址、电话、邮箱、卡号及网络指纹均为随机虚构数据，仅供软件开发、表单测试与风控实验使用，请勿用于伪造身份或其他非法用途。</span></p>
+  <p><span data-i18n="foot.disclaimer">本工具生成的所有身份信息、地址、电话、邮箱、证件号、卡号及网络指纹均为随机虚构数据，仅供软件开发、表单测试与沙箱联调使用，请勿用于伪造身份或其他非法用途。</span></p>
   <p class="muted">© 2026 真实地址生成器 · <span data-i18n="foot.src">数据来源：GeoNames (CC BY 4.0)、US Census ZCTA Gazetteer、OpenStreetMap (ODbL)</span></p>
 </footer>
 
@@ -463,9 +540,11 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="js/countries_data.js?v=20261112e"></script>
-<script src="js/names.js?v=20261112e"></script>
-<script src="js/cc_core.js?v=20261112e"></script>
-<script src="js/app.js?v=20261112e"></script>
+<!-- 首屏按需核心包（仅 US + 36国索引，~251KB）；其他国家切换时按需异步拉取，file:// 自动回退全量包 -->
+<script src="js/data/core_us.js?v=20261205a"></script>
+<script src="js/names.js?v=20261205a"></script>
+<script src="js/cc_core.js?v=20261205a"></script>
+<script src="js/id_core.js?v=20261205a"></script>
+<script src="js/app.js?v=20261205a"></script>
 </body>
 </html>

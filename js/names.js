@@ -3,11 +3,11 @@
  *            内置街道池、门牌号风格）；真实城市/邮编在 js/countries_data.js。
  * LOCALES：  各语种人名池（姓/名/称谓/姓名顺序）。
  * 生成字段为随机虚构，仅用于开发测试。 */
-(function () {
+(function (global) {
   "use strict";
 
-  /* 随机源：可被 app.js 的 seed 模式整体替换（window.__ADDR_RNG.rng） */
-  const RNGH = (window.__ADDR_RNG = window.__ADDR_RNG || { rng: Math.random });
+  /* 随机源：可被 app.js 的 seed 模式整体替换（global.__ADDR_RNG.rng） */
+  const RNGH = (global.__ADDR_RNG = global.__ADDR_RNG || { rng: Math.random });
   const ri = (a, b) => Math.floor(RNGH.rng() * (b - a + 1)) + a;
   const dg = (n) => { let s = ""; for (let i = 0; i < n; i++) s += Math.floor(RNGH.rng() * 10); return s; };
   const rand = (a) => a[Math.floor(RNGH.rng() * a.length)];
@@ -494,7 +494,7 @@
     "Yokohama": "横滨", "Osaka": "大阪", "Kyoto": "京都", "Sapporo": "札幌", "Fukuoka": "福冈",
     "서울특별시": "首尔", "부산광역시": "釜山", "인천광역시": "仁川",
     "São Paulo": "圣保罗", "Rio de Janeiro": "里约热内卢", "Brasília": "巴西利亚", "Salvador": "萨尔瓦多",
-    "İstanbul": "伊斯坦布尔", "Dubai": "迪拜", "Abu Dhabi": "阿布扎比",
+    "Dubai": "迪拜", "Abu Dhabi": "阿布扎比",
     "Mumbai": "孟买", "Delhi": "德里", "Bangalore": "班加罗尔", "Chennai": "金奈", "Hyderabad": "海得拉巴",
     "Bangkok": "曼谷", "Jakarta": "雅加达", "Kuala Lumpur": "吉隆坡", "Manila": "马尼拉",
     "Buenos Aires": "布宜诺斯艾利斯", "Santiago": "圣地亚哥", "Bogotá": "波哥大",
@@ -613,7 +613,7 @@
     "望江路": "Wangjiang Road", "桂花路": "Guihua Road", "滨河路": "Binhe Road", "广场路": "Guangchang Road"
   };
 
-  window.ADDR_NAMES = {
+  global.ADDR_NAMES = {
     LOCALES, AREA_CODES, US_STATES, COUNTRIES, FAMOUS_ZH, POPULAR_CC,
     CONTINENTS, SECURITY_QUESTIONS, USER_AGENTS, OPERATING_SYSTEMS,
     EDUCATION_LEVELS, BLOOD_TYPES, ZODIAC_SIGNS, DEPARTMENTS, TRANSACTION_DESCS,
@@ -625,4 +625,5 @@
     CARD_BRANDS: ["Visa", "Mastercard", "American Express", "Discover"],
     US_STREETS
   };
-})();
+  if (typeof module !== "undefined" && module.exports) module.exports = global.ADDR_NAMES;
+})(typeof window !== "undefined" ? window : globalThis);
