@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>真实地址一键填表助手</title>
+<style>
+  body { margin: 0; padding: 14px; width: 320px; font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+  h1 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  .row { display: flex; gap: 6px; margin-bottom: 8px; }
+  select, button, textarea { font: inherit; border-radius: 8px; }
+  select { flex: 1; padding: 6px 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; }
+  button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; width: 100%; padding: 9px; font-size: 13.5px; }
+  button.primary:hover { background: #1d4ed8; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.65; margin-bottom: 10px; }
+  .card b { color: #475569; }
+  textarea { width: 100%; box-sizing: border-box; height: 56px; padding: 6px; border: 1px solid #cbd5e1; font-size: 11px; resize: none; margin-bottom: 6px; }
+  .status { font-size: 12px; color: #2563eb; min-height: 18px; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <h1>⚡ 真实地址一键填表 <span style="font-size:11px;color:#64748b">Alt+Shift+F</span></h1>
+  <div class="row">
+    <select id="selCc">
+      <option value="US">🇺🇸 美国 (US)</option>
+      <option value="US_FREE">🇺🇸 美国免税州</option>
+      <option value="JP">🇯🇵 日本 (JP)</option>
+      <option value="GB">🇬🇧 英国 (GB)</option>
+      <option value="CA">🇨🇦 加拿大 (CA)</option>
+      <option value="DE">🇩🇪 德国 (DE)</option>
+      <option value="CN">🇨🇳 中国 (CN)</option>
+      <option value="AU">🇦🇺 澳大利亚 (AU)</option>
+      <option value="FR">🇫🇷 法国 (FR)</option>
+    </select>
+    <button id="btnFetch" type="button">刷新地址</button>
+  </div>
+  <div class="card" id="preview">正在加载当前缓存身份…</div>
+  <button id="btnFill" class="primary" type="button">⚡ 一键填入当前网页表单</button>
+  <details style="margin-top:10px">
+    <summary style="font-size:12px;color:#475569;cursor:pointer">从网页导入 JSON 身份</summary>
+    <textarea id="jsonIn" placeholder="粘贴网页「复制当前身份 JSON」内容"></textarea>
+    <button id="btnImport" type="button" style="width:100%">保存导入的身份</button>
+  </details>
+  <div class="status" id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

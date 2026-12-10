@@ -6,6 +6,9 @@
 <title>美国与全球真实地址生成器 - 多国身份、住宅地址、账单表单与数字指纹</title>
 <meta name="description" content="全功能真实多国地址与身份信息生成器：支持全球36国真实城市/邮编/住宅地址、IP区域归属地精准生成、Google账单地址表单与一键填表书签、合规测试证件号、支付网关沙箱卡、高德/谷歌双地图与中英拼音对照。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 16 10a2.5 2.5 0 0 1 0 5.5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <script>
 (function(){
   try {
@@ -15,7 +18,7 @@
   } catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261205a">
+<link rel="stylesheet" href="css/style.css?v=ee0cf7a2">
 </head>
 <body>
 
@@ -79,6 +82,10 @@
       <a href="#" id="navAbout" data-i18n="nav.about">关于</a>
       <a href="#" id="navApi" data-i18n="nav.api">API指南</a>
       <a href="#" id="navFaq" data-i18n="nav.faq">常见问题</a>
+      <button class="nav-btn-link pwa-install-btn" id="navInstallBtn" type="button" hidden>
+        <svg class="nav-ic"><use href="#i-download"/></svg>
+        <span data-i18n="nav.install">安装应用</span>
+      </button>
       <button class="theme-btn" id="themeBtn" type="button" title="切换浅色/深色主题" aria-label="Toggle Theme">
         <svg class="ic-moon"><use href="#i-moon"/></svg>
         <svg class="ic-sun"><use href="#i-sun"/></svg>
@@ -190,7 +197,22 @@
     <div class="col">
       <!-- 基本信息 -->
       <section class="card" id="cardBasic">
-        <h2><span class="cicon blue"><svg><use href="#i-user"/></svg></span><span data-i18n="card.basic">基本信息</span></h2>
+        <h2>
+          <span class="cicon blue"><svg><use href="#i-user"/></svg></span>
+          <span data-i18n="card.basic">基本信息</span>
+          <button class="reroll-btn" id="btnRerollProfile" type="button" title="仅重随身份信息"><svg><use href="#i-refresh"/></svg><span data-i18n="reroll.profile">换身份</span></button>
+        </h2>
+        <div class="avatar-bar" id="avatarBar">
+          <div class="avatar-box" id="avatarPreview" aria-label="Generated Avatar"></div>
+          <div class="avatar-info">
+            <strong id="avatarName">--</strong>
+            <span id="avatarMeta">--</span>
+          </div>
+          <div class="avatar-acts">
+            <button type="button" class="mini-action" id="btnAvatarPng" title="下载 PNG 头像">PNG</button>
+            <button type="button" class="mini-action" id="btnAvatarSvg" title="下载 SVG 头像">SVG</button>
+          </div>
+        </div>
         <div class="rows">
           <div class="row"><span class="lb" data-i18n="f.fullName">全名：</span><span class="val" id="f-fullName">--</span><button class="lk" data-lock="fullName" title="锁定/解锁"><svg><use href="#i-unlock"/></svg></button><button class="cp" data-copy="fullName" title="复制"><svg><use href="#i-copy"/></svg></button></div>
           <div class="row"><span class="lb" data-i18n="f.gender">性别：</span><span class="val" id="f-gender">--</span><button class="cp" data-copy="gender"><svg><use href="#i-copy"/></svg></button></div>
@@ -254,37 +276,46 @@
           <button class="hlink asbtn" id="btnFillForm" data-i18n="billing.fill">一键填入</button>
         </h2>
         <div class="billing-form" id="billingForm">
-          <div class="bf-grid">
+          <div class="bf-tpl-bar">
+            <div class="seg-tabs bf-tpl-tabs" id="bfTplTabs" role="tablist" aria-label="Billing platform templates">
+              <button type="button" class="seg-tab active" data-bf-tpl="google">Google</button>
+              <button type="button" class="seg-tab" data-bf-tpl="apple">Apple ID</button>
+              <button type="button" class="seg-tab" data-bf-tpl="stripe">Stripe</button>
+              <button type="button" class="seg-tab" data-bf-tpl="amazon">Amazon</button>
+              <button type="button" class="seg-tab" data-bf-tpl="paypal">PayPal</button>
+            </div>
+          </div>
+          <div class="bf-grid" id="bfGrid">
             <label class="bf-field" data-copy-field="firstName">
-              <span class="bf-label" data-i18n="billing.firstName">First name</span>
-              <input type="text" id="bf-firstName" readonly tabindex="-1">
+              <span class="bf-label" data-i18n="billing.firstName">First name 名</span>
+              <input type="text" id="bf-firstName" autocomplete="given-name" readonly tabindex="-1">
             </label>
             <label class="bf-field" data-copy-field="lastName">
-              <span class="bf-label" data-i18n="billing.lastName">Last name</span>
-              <input type="text" id="bf-lastName" readonly tabindex="-1">
+              <span class="bf-label" data-i18n="billing.lastName">Last name 姓</span>
+              <input type="text" id="bf-lastName" autocomplete="family-name" readonly tabindex="-1">
             </label>
             <label class="bf-field full" data-copy-field="street">
-              <span class="bf-label" data-i18n="billing.address">Billing address</span>
-              <input type="text" id="bf-street" readonly tabindex="-1">
+              <span class="bf-label" data-i18n="billing.address">Billing address 账单地址</span>
+              <input type="text" id="bf-street" autocomplete="address-line1" readonly tabindex="-1">
             </label>
             <label class="bf-field" data-copy-field="city">
-              <span class="bf-label" data-i18n="billing.city">City</span>
-              <input type="text" id="bf-city" readonly tabindex="-1">
+              <span class="bf-label" data-i18n="billing.city">City 城市</span>
+              <input type="text" id="bf-city" autocomplete="address-level2" readonly tabindex="-1">
             </label>
             <label class="bf-field" data-copy-field="state">
-              <span class="bf-label" id="bf-lblRegion">State/Province</span>
-              <input type="text" id="bf-state" readonly tabindex="-1">
+              <span class="bf-label" id="bf-lblRegion" data-i18n="billing.state">State/Province 州/省</span>
+              <input type="text" id="bf-state" autocomplete="address-level1" readonly tabindex="-1">
             </label>
             <label class="bf-field" id="bfZipField" data-copy-field="zip">
-              <span class="bf-label" id="bf-lblZip">ZIP code</span>
-              <input type="text" id="bf-zip" readonly tabindex="-1">
+              <span class="bf-label" id="bf-lblZip">ZIP code 邮编</span>
+              <input type="text" id="bf-zip" autocomplete="postal-code" readonly tabindex="-1">
             </label>
             <label class="bf-field" data-copy-field="country">
-              <span class="bf-label" data-i18n="billing.country">Country/Region</span>
-              <input type="text" id="bf-country" readonly tabindex="-1">
+              <span class="bf-label" data-i18n="billing.country">Country/Region 国家/地区</span>
+              <input type="text" id="bf-country" autocomplete="country-name" readonly tabindex="-1">
             </label>
             <label class="bf-field full" id="bfGstField" data-copy-field="gst" hidden>
-              <span class="bf-label" id="bf-lblGst" data-i18n="billing.gst">GSTIN (optional)</span>
+              <span class="bf-label" id="bf-lblGst" data-i18n="billing.gst">GSTIN (optional) 税号（可选）</span>
               <input type="text" id="bf-gst" readonly tabindex="-1">
               <span class="bf-info" title="GST / GSTIN"><svg><use href="#i-info"/></svg></span>
             </label>
@@ -300,7 +331,11 @@
       <!-- 地址信息（多语言切换） -->
       <section class="card" id="cardAddr">
         <div class="card-head-bar">
-          <h2><span class="cicon blue"><svg><use href="#i-pin"/></svg></span><span data-i18n="card.addr">地址信息</span></h2>
+          <h2>
+            <span class="cicon blue"><svg><use href="#i-pin"/></svg></span>
+            <span data-i18n="card.addr">地址信息</span>
+            <button class="reroll-btn inline" id="btnRerollAddr" type="button" title="仅重随地址信息"><svg><use href="#i-refresh"/></svg><span data-i18n="reroll.addr">换地址</span></button>
+          </h2>
           <div class="seg-tabs" id="addrLangTabs">
             <button type="button" class="seg-tab active" data-addr-lang="native" data-i18n="addr.native">原语言</button>
             <button type="button" class="seg-tab" data-addr-lang="en" data-i18n="addr.en">English (拼音)</button>
@@ -335,7 +370,8 @@
         <h2>
           <span class="cicon blue"><svg><use href="#i-card"/></svg></span>
           <span data-i18n="card.credit">信用卡测试信息</span>
-          <button class="lk hlink-lock" data-lock="card" title="锁定/解锁测试卡"><svg><use href="#i-unlock"/></svg></button>
+          <button class="reroll-btn" id="btnRerollCard" type="button" title="仅重随测试卡"><svg><use href="#i-refresh"/></svg><span data-i18n="reroll.card">换卡</span></button>
+          <button class="lk" data-lock="card" title="锁定/解锁测试卡"><svg><use href="#i-unlock"/></svg></button>
         </h2>
         <div class="rows">
           <div class="row"><span class="lb" data-i18n="f.cardType">卡片组织：</span><span class="val" id="f-cardType">--</span><button class="cp" data-copy="cardType"><svg><use href="#i-copy"/></svg></button></div>
@@ -378,14 +414,24 @@
       <section class="card" id="cardQuick">
         <h2><span class="cicon blue"><svg><use href="#i-bolt"/></svg></span><span data-i18n="card.quick">快速操作</span></h2>
         <div class="quick">
-          <button class="btn soft" id="btnCopyAll"><svg><use href="#i-copy"/></svg><span data-i18n="q.copyAll">复制全部信息</span></button>
+          <div class="quick-row">
+            <button class="btn soft flex-1" id="btnCopyCompact"><svg><use href="#i-copy"/></svg><span data-i18n="q.copyCompact">复制精简 8 项</span></button>
+            <button class="btn ghost flex-1" id="btnCopyAll"><svg><use href="#i-copy"/></svg><span data-i18n="q.copyAll">复制全部</span></button>
+          </div>
           <button class="btn solid" id="btnGen"><svg><use href="#i-refresh"/></svg><span data-i18n="q.random">随机生成 (Space)</span></button>
           <button class="btn soft" id="btnTaxFree"><svg><use href="#i-shield"/></svg><span data-i18n="q.taxFree">随机免税地址</span></button>
+          <div class="tax-quick-bar" id="taxQuickBar">
+            <button type="button" class="tax-pill" data-tax-preset="US">🇺🇸 美国免税5州</button>
+            <button type="button" class="tax-pill" data-tax-preset="CA_AB">🇨🇦 艾伯塔 5%</button>
+            <button type="button" class="tax-pill" data-tax-preset="AE">🇦🇪 阿联酋 0%</button>
+            <button type="button" class="tax-pill" data-tax-preset="CH">🇨🇭 瑞士低税</button>
+          </div>
           <button class="btn soft" id="btnFav"><svg><use href="#i-star"/></svg><span data-i18n="q.fav">收藏此地址</span></button>
           <button class="btn soft" id="btnBatch"><svg><use href="#i-form"/></svg><span data-i18n="q.batch">批量生成与导出</span></button>
           <div class="quick-row">
             <button class="btn ghost flex-1" id="btnExport"><svg><use href="#i-download"/></svg><span data-i18n="q.export">JSON</span></button>
             <button class="btn ghost flex-1" id="btnExportCsv"><svg><use href="#i-download"/></svg><span data-i18n="q.exportCsv">CSV</span></button>
+            <button class="btn ghost flex-1" id="btnCodeSnippets"><svg><use href="#i-terminal"/></svg><span data-i18n="q.snippets">代码</span></button>
           </div>
           <!-- Seed 种子复现与分享栏 -->
           <div class="seed-box">
@@ -425,18 +471,30 @@
             <input type="hidden" id="selCity" value="">
           </div>
 
+          <label class="flb" for="customEmailDomain" data-i18n="flt.emailDomain">自定义邮箱域名（可选）</label>
+          <input type="text" id="customEmailDomain" class="flt-text-input" data-i18n-placeholder="flt.emailDomainPh" placeholder="如 yourdomain.com（留空随机）" autocomplete="off" spellcheck="false">
+
           <label class="chk">
             <input type="checkbox" id="chkHouse" checked>
             <span><b data-i18n="flt.house">仅生成包含门牌号的地址</b><i data-i18n="flt.houseHint">启用后生成街道地址中包含数字的地址（如：123 Main St）</i></span>
           </label>
+          <label class="flb" for="customEmailDomain" data-i18n="flt.emailDomain">自定义邮箱域名（可选）</label>
+          <input type="text" id="customEmailDomain" class="flt-text-input" data-i18n-placeholder="flt.emailDomainPh" placeholder="如 yourdomain.com（留空随机）" autocomplete="off" spellcheck="false">
+
           <label class="chk">
             <input type="checkbox" id="chkOsm" checked>
             <span><b data-i18n="flt.osm">使用 OpenStreetMap 真实街道名</b><i data-i18n="flt.osmHint">启用后联网查询所选城市的真实街道名（如谷歌地图所示），失败时自动回退内置街道库</i></span>
           </label>
+          <label class="flb" for="customEmailDomain" data-i18n="flt.emailDomain">自定义邮箱域名（可选）</label>
+          <input type="text" id="customEmailDomain" class="flt-text-input" data-i18n-placeholder="flt.emailDomainPh" placeholder="如 yourdomain.com（留空随机）" autocomplete="off" spellcheck="false">
+
           <label class="chk">
             <input type="checkbox" id="chkUnit" checked>
             <span><b data-i18n="flt.unit">美国地址附加公寓/单元号</b><i data-i18n="flt.unitHint">启用后部分美国地址追加 Apt/Suite/Unit 单元号，更贴近真实账单地址</i></span>
           </label>
+          <label class="flb" for="customEmailDomain" data-i18n="flt.emailDomain">自定义邮箱域名（可选）</label>
+          <input type="text" id="customEmailDomain" class="flt-text-input" data-i18n-placeholder="flt.emailDomainPh" placeholder="如 yourdomain.com（留空随机）" autocomplete="off" spellcheck="false">
+
           <label class="chk">
             <input type="checkbox" id="chkZip4">
             <span><b data-i18n="flt.zip4">美国邮编使用 9 位 ZIP+4</b><i data-i18n="flt.zip4Hint">默认输出标准 5 位邮编（兼容性最高），勾选后输出 ZIP+4 格式</i></span>
@@ -511,15 +569,51 @@
       </div>
     </section>
 
-    <!-- 信用卡校验器 · 通栏 -->
+    <!-- 综合校验器（信用卡 + 证件/IBAN/邮编） · 通栏 -->
     <section class="card card-wide" id="cardCval">
-      <h2><span class="cicon blue"><svg><use href="#i-shield"/></svg></span><span data-i18n="cval.title">信用卡校验器</span></h2>
-      <div class="cval-row">
-        <input type="text" id="cvalInput" class="cval-input" data-i18n-placeholder="cval.placeholder" placeholder="输入卡号（可含空格，12-19 位）" autocomplete="off" spellcheck="false">
-        <button class="btn solid cgen-btn" id="cvalBtn"><svg><use href="#i-check-circle"/></svg><span data-i18n="cval.check">校验</span></button>
+      <div class="card-head-bar">
+        <h2><span class="cicon blue"><svg><use href="#i-shield"/></svg></span><span data-i18n="cval.title">综合校验器</span></h2>
+        <div class="seg-tabs" id="valModeTabs">
+          <button type="button" class="seg-tab active" data-val-mode="card" data-i18n="cval.tabCard">信用卡 (Luhn / IIN)</button>
+          <button type="button" class="seg-tab" data-val-mode="id" data-i18n="cval.tabId">证件号 / IBAN / 邮编</button>
+        </div>
       </div>
-      <div class="cval-result" id="cvalResult"></div>
-      <p class="cgen-note" data-i18n="cval.hint">基于 Luhn 算法与 IIN 号段识别卡组织</p>
+
+      <div id="cvalPanel">
+        <div class="cval-row">
+          <input type="text" id="cvalInput" class="cval-input" data-i18n-placeholder="cval.placeholder" placeholder="输入卡号（可含空格，12-19 位）" autocomplete="off" spellcheck="false">
+          <button class="btn solid cgen-btn" id="cvalBtn"><svg><use href="#i-check-circle"/></svg><span data-i18n="cval.check">校验</span></button>
+        </div>
+        <div class="cval-result" id="cvalResult"></div>
+        <p class="cgen-note" data-i18n="cval.hint">基于 Luhn 算法与 IIN 号段识别卡组织</p>
+      </div>
+
+      <div id="idvalPanel" hidden>
+        <div class="cval-row">
+          <select id="idvalKind" class="idval-select" aria-label="Validation Type">
+            <option value="auto" data-i18n="idval.auto">自动识别</option>
+            <option value="iban">IBAN</option>
+            <option value="cn_id" data-i18n="idval.cnId">中国 18 位身份证</option>
+            <option value="us_ssn">US SSN</option>
+            <option value="ca_sin">Canada SIN</option>
+            <option value="br_cpf">Brazil CPF</option>
+            <option value="de_tax">Germany Steuer-ID</option>
+            <option value="jp_mynumber">Japan My Number</option>
+            <option value="nl_bsn">Netherlands BSN</option>
+            <option value="tr_tckn">Turkey TCKN</option>
+            <option value="postal" data-i18n="idval.postal">当前国家邮编</option>
+          </select>
+          <input type="text" id="idvalInput" class="cval-input" data-i18n-placeholder="idval.placeholder" placeholder="输入 IBAN、各国证件号或邮编进行校验" autocomplete="off" spellcheck="false">
+          <button class="btn solid cgen-btn" id="idvalBtn"><svg><use href="#i-check-circle"/></svg><span data-i18n="cval.check">校验</span></button>
+        </div>
+        <div class="idval-quick">
+          <button type="button" class="mini-action" id="btnFillIdNat" data-i18n="idval.useNat">填入当前证件号</button>
+          <button type="button" class="mini-action" id="btnFillIdBank" data-i18n="idval.useBank">填入当前银行账号/IBAN</button>
+          <button type="button" class="mini-action" id="btnFillIdZip" data-i18n="idval.useZip">填入当前邮编</button>
+        </div>
+        <div class="cval-result" id="idvalResult"></div>
+        <p class="cgen-note" data-i18n="idval.hint">纯本地算法校验：支持 ISO 7064 Mod 97-10 (IBAN)、GB 11643 (中国身份证)、Luhn、双 MOD 11 及 36 国邮编格式</p>
+      </div>
     </section>
 
   </div>
@@ -541,10 +635,10 @@
 <div class="toast" id="toast" hidden></div>
 
 <!-- 首屏按需核心包（仅 US + 36国索引，~251KB）；其他国家切换时按需异步拉取，file:// 自动回退全量包 -->
-<script src="js/data/core_us.js?v=20261205a"></script>
-<script src="js/names.js?v=20261205a"></script>
-<script src="js/cc_core.js?v=20261205a"></script>
-<script src="js/id_core.js?v=20261205a"></script>
-<script src="js/app.js?v=20261205a"></script>
+<script src="js/data/core_us.js?v=9187ead9"></script>
+<script src="js/names.js?v=8c420806"></script>
+<script src="js/cc_core.js?v=233e78d1"></script>
+<script src="js/id_core.js?v=3aa77533"></script>
+<script src="js/app.js?v=5eb774bc"></script>
 </body>
 </html>

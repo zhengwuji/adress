@@ -36,7 +36,7 @@
       "doc.title": "真实地址生成器 - 随机生成真实多国地址、账单表单与数字指纹",
       "brand": "真实地址生成器",
       "nav.home": "首页", "nav.about": "关于", "nav.api": "API指南", "nav.faq": "常见问题", "nav.lang": "语言",
-      "nav.fav": "收藏夹", "nav.hist": "历史记录", "nav.batch": "批量生成",
+      "nav.fav": "收藏夹", "nav.hist": "历史记录", "nav.batch": "批量生成", "nav.install": "安装应用",
       "hero.badge": "生成真实格式地址，包含街道、城市、地区、邮编与数字指纹",
       "hero.title": "真实地址生成器",
       "hero.sub": "全球36国真实住宅与商业地址 · 智能IP归属地匹配 · 账单表单与一键填表 · 开发与沙箱测试",
@@ -55,10 +55,11 @@
       "card.digital": "网络与数字指纹",
       "card.credit": "信用卡测试信息", "card.map": "地图位置", "card.quick": "快速操作",
       "card.filter": "筛选选项", "card.hot": "热门城市", "card.billing": "账单地址表单",
-      "billing.firstName": "First name", "billing.lastName": "Last name",
-      "billing.address": "Billing address", "billing.city": "City",
-      "billing.country": "Country/Region",
-      "billing.gst": "GSTIN (optional)",
+      "billing.firstName": "First name 名", "billing.lastName": "Last name 姓",
+      "billing.address": "Billing address 账单地址", "billing.city": "City 城市",
+      "billing.state": "State/Province 州/省",
+      "billing.country": "Country/Region 国家/地区",
+      "billing.gst": "GSTIN (optional) 税号（可选）",
       "billing.bookmarklet": "⚡ 一键填表书签",
       "billing.fill": "一键填入", "billing.filled": "表单已按当前信息填入",
       "billing.copyForm": "复制整张表单", "billing.copyBlock": "复制地址块",
@@ -80,21 +81,29 @@
       "f.bankAccount": "银行账号：", "f.swift": "SWIFT/BIC：",
       "phone.local": "本地", "phone.digits": "纯数字",
       "seed.title": "Seed 可复现种子", "seed.share": "复制分享链接", "seed.placeholder": "输入 Seed 复现相同身份", "seed.apply": "复现",
-      "cval.title": "信用卡校验器", "cval.placeholder": "输入卡号（可含空格，12-19 位）", "cval.check": "校验",
+      "cval.title": "综合校验器", "cval.tabCard": "信用卡 (Luhn / IIN)", "cval.tabId": "证件号 / IBAN / 邮编",
+      "cval.placeholder": "输入卡号（可含空格，12-19 位）", "cval.check": "校验",
       "cval.valid": "✓ 有效卡号", "cval.invalid": "✗ 无效卡号", "cval.brand": "品牌", "cval.unknown": "未识别品牌",
       "cval.hint": "基于 Luhn 算法与 IIN 号段识别卡组织", "cval.copied": "已复制!",
+      "idval.auto": "自动识别", "idval.cnId": "中国 18 位身份证", "idval.postal": "当前国家邮编",
+      "idval.placeholder": "输入 IBAN、各国证件号或邮编进行校验",
+      "idval.useNat": "填入当前证件号", "idval.useBank": "填入当前银行账号/IBAN", "idval.useZip": "填入当前邮编",
+      "idval.hint": "纯本地算法校验：支持 ISO 7064 Mod 97-10 (IBAN)、GB 11643 (中国身份证)、Luhn、双 MOD 11 及 36 国邮编格式",
+      "reroll.profile": "换身份", "reroll.addr": "换地址", "reroll.card": "换卡",
+      "flt.emailDomain": "自定义邮箱域名（可选）", "flt.emailDomainPh": "如 yourdomain.com（留空随机）",
       "flt.unit": "美国地址附加公寓/单元号", "flt.unitHint": "启用后部分美国地址追加 Apt/Suite/Unit 单元号，更贴近真实账单地址",
       "flt.zip4": "美国邮编使用 9 位 ZIP+4", "flt.zip4Hint": "默认输出标准 5 位邮编（兼容性最高），勾选后输出 ZIP+4 格式",
       "addr.native": "原语言", "addr.en": "English (拼音)", "addr.zh": "中文对照",
       "map.cfgAmap": "⚙ 配置高德 Key", "map.openGmaps": "在 Google Maps 中查看 ↗", "map.openAmap": "在高德地图查看 ↗",
-      "q.copyAll": "复制全部信息", "q.random": "随机生成 (Space)", "q.taxFree": "随机免税地址",
-      "q.fav": "收藏此地址", "q.batch": "批量生成与导出", "q.export": "JSON", "q.exportCsv": "CSV", "q.regen": "重新生成",
-      "q.taxFreeTip": "仅美国支持免税州（AK/DE/MT/NH/OR）",
+      "q.copyAll": "复制全部", "q.copyCompact": "复制精简 8 项", "q.random": "随机生成 (Space)", "q.taxFree": "随机免税地址",
+      "q.fav": "收藏此地址", "q.batch": "批量生成与导出", "q.export": "JSON", "q.exportCsv": "CSV", "q.snippets": "代码", "q.regen": "重新生成",
+      "q.taxFreeTip": "一键切换至美国免税州（AK/DE/MT/NH/OR）",
       "flt.state": "选择州", "flt.city": "选择城市", "flt.anyState": "-- 搜索或选择州/省 --", "flt.anyCity": "-- 搜索或选择城市 --",
       "flt.house": "仅生成包含门牌号的地址", "flt.houseHint": "启用后生成街道地址中包含数字的地址（如：123 Main St）",
       "flt.osm": "使用 OpenStreetMap 真实街道名", "flt.osmHint": "启用后联网查询所选城市的真实街道名（如谷歌地图所示），失败时自动回退内置街道库",
       "hot.collapse": "✓ 收起列表", "hot.expand": "▸ 展开列表",
-      "toast.copied": "已复制", "toast.copyAll": "已复制全部信息", "toast.exported": "JSON 已导出",
+      "toast.copied": "已复制", "toast.copyAll": "已复制全部信息", "toast.copyCompact": "已复制精简 8 项信息", "toast.exported": "JSON 已导出",
+      "toast.rerolled": "已局部刷新该区块",
       "toast.exportedCsv": "CSV 已导出", "toast.exportedSql": "SQL 已导出", "toast.exportedMd": "Markdown 已导出",
       "toast.copyFail": "复制失败，请手动复制", "toast.favAdded": "⭐ 已加入收藏夹", "toast.favRemoved": "已从收藏夹移除",
       "toast.ipSuccess": "✓ 已按 IP 归属匹配区域并生成地址", "toast.ipFail": "IP 区域解析失败，请检查网络或更换 IP",
@@ -116,7 +125,7 @@
       "foot.src": "数据来源：GeoNames (CC BY 4.0)、US Census ZCTA Gazetteer、OpenStreetMap (ODbL)",
       "modal.about": "关于本工具", "modal.api": "API 使用指南", "modal.faq": "常见问题", "modal.update": "更新数据",
       "modal.fav": "已收藏地址", "modal.hist": "最近生成历史", "modal.batch": "批量地址生成器",
-      "modal.amap": "配置高德地图 Key", "modal.bookmarklet": "⚡ 一键填表书签 (Bookmarklet)",
+      "modal.amap": "配置高德地图 Key", "modal.bookmarklet": "⚡ 一键填表书签 & 浏览器扩展", "modal.snippets": "开发者代码片段",
       "labels": {
         fullName: "全名", gender: "性别", dob: "生日", age: "年龄", zodiac: "星座", nationalId: "证件号", secondaryId: "税号",
         title: "称谓", hair: "头发颜色", bloodType: "血型", bodyStats: "身材/BMI", education: "最高学历",
@@ -133,7 +142,7 @@
       "doc.title": "Realistic Address Generator - Worldwide Address, Billing Form & Digital Fingerprint",
       "brand": "Address Generator",
       "nav.home": "Home", "nav.about": "About", "nav.api": "API Guide", "nav.faq": "FAQ", "nav.lang": "Language",
-      "nav.fav": "Favorites", "nav.hist": "History", "nav.batch": "Batch Gen",
+      "nav.fav": "Favorites", "nav.hist": "History", "nav.batch": "Batch Gen", "nav.install": "Install App",
       "hero.badge": "Realistic worldwide identities, residential addresses & digital fingerprints",
       "hero.title": "Realistic Address Generator",
       "hero.sub": "Real 36-country residential & business addresses · IP geo-targeting · Auto-fill Bookmarklet · Sandbox testing",
@@ -154,6 +163,7 @@
       "card.filter": "Filter Options", "card.hot": "Popular Cities", "card.billing": "Billing Address Form",
       "billing.firstName": "First name", "billing.lastName": "Last name",
       "billing.address": "Billing address", "billing.city": "City",
+      "billing.state": "State/Province",
       "billing.country": "Country/Region",
       "billing.gst": "GSTIN (optional)",
       "billing.bookmarklet": "⚡ Auto-fill Bookmarklet",
@@ -177,21 +187,29 @@
       "f.bankAccount": "Bank Account:", "f.swift": "SWIFT/BIC:",
       "phone.local": "Local", "phone.digits": "Digits",
       "seed.title": "Reproducible Seed", "seed.share": "Share Link", "seed.placeholder": "Enter seed to reproduce", "seed.apply": "Apply",
-      "cval.title": "Card Validator", "cval.placeholder": "Enter card number (12-19 digits, spaces allowed)", "cval.check": "Validate",
+      "cval.title": "All-in-One Validator", "cval.tabCard": "Card (Luhn / IIN)", "cval.tabId": "ID / IBAN / Postal",
+      "cval.placeholder": "Enter card number (12-19 digits, spaces allowed)", "cval.check": "Validate",
       "cval.valid": "✓ Valid card number", "cval.invalid": "✗ Invalid card number", "cval.brand": "Brand", "cval.unknown": "Unknown brand",
       "cval.hint": "Luhn check + IIN range brand detection", "cval.copied": "Copied!",
+      "idval.auto": "Auto Detect", "idval.cnId": "China 18-digit ID", "idval.postal": "Current Country Postal",
+      "idval.placeholder": "Enter IBAN, National ID, or Postal Code",
+      "idval.useNat": "Use Current ID", "idval.useBank": "Use Current Bank/IBAN", "idval.useZip": "Use Current Postal",
+      "idval.hint": "Local checksum validation: ISO 7064 Mod 97-10 (IBAN), GB 11643 (CN ID), Luhn, Dual MOD 11 & 36-country postal rules",
+      "reroll.profile": "Reroll", "reroll.addr": "Reroll", "reroll.card": "Reroll",
+      "flt.emailDomain": "Custom Email Domain (optional)", "flt.emailDomainPh": "e.g. yourdomain.com (blank = random)",
       "flt.unit": "Add apartment/unit number (US)", "flt.unitHint": "Some US addresses get an Apt/Suite/Unit suffix, closer to real billing addresses",
       "flt.zip4": "Use 9-digit ZIP+4 (US)", "flt.zip4Hint": "Defaults to standard 5-digit ZIP for best form compatibility",
       "addr.native": "Native", "addr.en": "English (Pinyin)", "addr.zh": "Chinese",
       "map.cfgAmap": "⚙ AMap Key", "map.openGmaps": "Open in Google Maps ↗", "map.openAmap": "Open in AMap ↗",
-      "q.copyAll": "Copy All", "q.random": "Random Generate (Space)", "q.taxFree": "Random Tax-Free Address",
-      "q.fav": "Bookmark", "q.batch": "Batch Generator", "q.export": "JSON", "q.exportCsv": "CSV", "q.regen": "Regenerate",
-      "q.taxFreeTip": "US only (tax-free states AK/DE/MT/NH/OR)",
+      "q.copyAll": "Copy All", "q.copyCompact": "Copy Top 8", "q.random": "Random Generate (Space)", "q.taxFree": "Random Tax-Free Address",
+      "q.fav": "Bookmark", "q.batch": "Batch Generator", "q.export": "JSON", "q.exportCsv": "CSV", "q.snippets": "Code", "q.regen": "Regenerate",
+      "q.taxFreeTip": "Switch to US Tax-Free states (AK/DE/MT/NH/OR)",
       "flt.state": "Select State", "flt.city": "Select City", "flt.anyState": "-- Search or Select Region --", "flt.anyCity": "-- Search or Select City --",
       "flt.house": "Only addresses with house numbers", "flt.houseHint": "Generate street addresses containing a number (e.g. 123 Main St)",
       "flt.osm": "Use OpenStreetMap real street names", "flt.osmHint": "Fetch real street names of the selected city online; falls back to the built-in pool on failure",
       "hot.collapse": "✓ Collapse list", "hot.expand": "▸ Expand list",
-      "toast.copied": "Copied", "toast.copyAll": "All info copied", "toast.exported": "JSON exported",
+      "toast.copied": "Copied", "toast.copyAll": "All info copied", "toast.copyCompact": "Compact 8 fields copied", "toast.exported": "JSON exported",
+      "toast.rerolled": "Section rerolled",
       "toast.exportedCsv": "CSV exported", "toast.exportedSql": "SQL exported", "toast.exportedMd": "Markdown exported",
       "toast.copyFail": "Copy failed, please copy manually", "toast.favAdded": "⭐ Added to favorites", "toast.favRemoved": "Removed from favorites",
       "toast.ipSuccess": "✓ Generated address matching detected IP region", "toast.ipFail": "Failed to resolve IP location",
@@ -213,7 +231,7 @@
       "foot.src": "Data sources: GeoNames (CC BY 4.0), US Census ZCTA Gazetteer, OpenStreetMap (ODbL)",
       "modal.about": "About", "modal.api": "API Guide", "modal.faq": "FAQ", "modal.update": "Update Data",
       "modal.fav": "Saved Favorites", "modal.hist": "Recent History", "modal.batch": "Batch Address Generator",
-      "modal.amap": "Configure AMap Key", "modal.bookmarklet": "⚡ Auto-fill Bookmarklet",
+      "modal.amap": "Configure AMap Key", "modal.bookmarklet": "⚡ Auto-fill Bookmarklet & Extension", "modal.snippets": "Developer Code Snippets",
       "labels": {
         fullName: "Full Name", gender: "Gender", dob: "Birthday", age: "Age", zodiac: "Zodiac", nationalId: "National ID", secondaryId: "Tax ID",
         title: "Title", hair: "Hair Color", bloodType: "Blood Type", bodyStats: "Body/BMI", education: "Education",
@@ -378,10 +396,10 @@
 
   const GST_COUNTRIES = ["IN", "AU", "NZ", "CA"];
   const GST_LABELS = {
-    IN: ["GSTIN (optional)", "GSTIN（可选）"],
-    AU: ["ABN (optional)", "ABN（可选）"],
-    NZ: ["GST number (optional)", "GST 号（可选）"],
-    CA: ["GST/HST number (optional)", "GST/HST 号（可选）"]
+    IN: ["GSTIN (optional)", "GSTIN (optional) 税号（可选）"],
+    AU: ["ABN (optional)", "ABN (optional) 税号（可选）"],
+    NZ: ["GST number (optional)", "GST number (optional) 税号（可选）"],
+    CA: ["GST/HST number (optional)", "GST/HST number (optional) 税号（可选）"]
   };
 
   function makeGst(cc) {
@@ -567,8 +585,14 @@
     if (current && n > 0 && $("streetSrc")) { $("streetSrc").textContent = t("src.osm").replace("{n}", n); }
   }
 
+  function getCustomEmailDomain() {
+    const raw = ($("customEmailDomain") ? $("customEmailDomain").value : localStorage.getItem("addr_custom_email_domain") || "").trim();
+    const cleaned = raw.replace(/^@+/, "").replace(/[^a-zA-Z0-9.-]/g, "");
+    return cleaned && cleaned.includes(".") ? cleaned : "";
+  }
+
   function makeEmail(loc, first, last) {
-    const domain = rand(META[currentCountry].email);
+    const domain = getCustomEmailDomain() || rand(META[currentCountry].email);
     const lastAscii = loc.asciiLast ? (loc.asciiLast[last] || ascii(last) || "user") : ascii(last) || "user";
     if (loc.asciiLast) return `${lastAscii}${rint(100, 9999)}@${domain}`;
     const f = ascii(first), l = ascii(last);
@@ -595,9 +619,9 @@
       fullAddressEn = `${streetEn}, ${cityName}, ${provEn} ${zip}, China`;
       fullAddressZh = `${regionName} ${cityName} ${street}，邮政编码 ${zip}`;
     } else if (cc === "JP") {
-      fullAddressNative = `${regionName} ${cityName} ${street}, ${zip}, 日本`;
-      fullAddressEn = `${street}, ${cityName}, ${regionName} ${zip}, Japan`;
-      fullAddressZh = `日本 ${regionName} ${N.FAMOUS_ZH[cityName] || cityName} ${street}，邮编 ${zip}`;
+      fullAddressNative = `〒${zip} ${regionName} ${street}, Japan`;
+      fullAddressEn = `${street}, ${regionName} ${zip}, Japan`;
+      fullAddressZh = `日本 ${regionName} ${street}，邮编 ${zip}`;
     } else {
       fullAddressNative = `${street}, ${zip} ${cityName}, ${meta.name}`;
       fullAddressEn = `${street}, ${cityName}, ${regionName} ${zip}, ${meta.name}`;
@@ -873,6 +897,7 @@
     if ($("seedInput") && document.activeElement !== $("seedInput")) $("seedInput").value = current.seed || "";
 
     renderMap();
+    renderAvatar();
     renderBilling();
     renderLockButtons();
 
@@ -931,37 +956,171 @@
     }
   }
 
-  /* ================= 账单地址表单 ================= */
-  const BF_FIELDS = ["firstName", "lastName", "street", "city", "state", "zip", "country", "gst"];
+  /* ================= 确定性虚拟头像 ================= */
+  function renderAvatar() {
+    if (!current) return;
+    const box = $("avatarPreview");
+    if (box) box.innerHTML = ID.generateAvatarSvg(current.seed || current.id, current.gender, current.fullName);
+    if ($("avatarName")) $("avatarName").textContent = current.fullName || "--";
+    if ($("avatarMeta")) $("avatarMeta").textContent = `${current.title || ""} · ${current.gender || ""} · ${current.age || ""}${lang === "zh" ? "岁" : "y"} · ${current.countryCode || ""}`;
+  }
+
+  function downloadAvatarSvg() {
+    if (!current) return;
+    const svg = ID.generateAvatarSvg(current.seed || current.id, current.gender, current.fullName);
+    downloadFile(svg, `avatar-${current.countryCode}-${current.seed || "id"}.svg`, "image/svg+xml;charset=utf-8");
+    toast(t("toast.copied").replace("已复制", "SVG 已下载"));
+  }
+
+  function downloadAvatarPng() {
+    if (!current) return;
+    const svg = ID.generateAvatarSvg(current.seed || current.id, current.gender, current.fullName);
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      c.toBlob((pngBlob) => {
+        if (!pngBlob) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(pngBlob);
+        a.download = `avatar-${current.countryCode}-${current.seed || "id"}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        toast(lang === "zh" ? "PNG 头像已下载" : "Avatar PNG downloaded");
+      }, "image/png");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); downloadAvatarSvg(); };
+    img.src = url;
+  }
+
+  /* ================= 账单地址表单（多平台模板：Google / Apple ID / Stripe / Amazon / PayPal） ================= */
+  let currentBillingTpl = localStorage.getItem("addr_billing_tpl") || "google";
+  if (!["google", "apple", "stripe", "amazon", "paypal"].includes(currentBillingTpl)) currentBillingTpl = "google";
 
   function billingValue(k) {
-    const b = current.billing;
-    if (k === "state") return b.region;
-    if (k === "country") return b.countryEn;
+    if (!current) return "";
+    const b = current.billing || {};
+    const sl = ID.splitStreetLines(b.street || current.street || "");
+    if (k === "state") return b.region || "";
+    if (k === "country") return b.countryEn || "";
+    if (k === "fullName") return current.fullName || "";
+    if (k === "line1") return sl.line1 || b.street || "";
+    if (k === "line2") return sl.line2 || "";
+    if (k === "phone") return currentPhoneDisplay();
+    if (k === "email") return current.email || "";
+    if (k === "cardNumber") return current.cardNumber || "";
+    if (k === "cardExpCvv") return `${current.cardExpiry || ""} · ${current.cardCvv || ""}`;
+    if (k === "cardExpiry") return current.cardExpiry || "";
+    if (k === "cardCvv") return current.cardCvv || "";
     return b[k] || "";
   }
 
+  function billingTemplateFields() {
+    const zipEn = zipLabelEn();
+    const zipLb = zipLabelText();
+    const gstEn = gstLabelEn();
+    const gstLb = gstLabelText();
+    const hasGst = !!(current && current.billing && current.billing.gst);
+    const L = (en, zh) => (lang === "zh" ? `${en} ${zh}` : en);
+    if (currentBillingTpl === "apple") {
+      return [
+        { key: "firstName", label: L("First name", "名"), en: "First name", ac: "given-name" },
+        { key: "lastName", label: L("Last name", "姓"), en: "Last name", ac: "family-name" },
+        { key: "line1", label: L("Street Address 1", "街道地址1"), en: "Street Address 1", ac: "address-line1", full: true },
+        { key: "line2", label: L("Street Address 2 (Optional)", "公寓/楼层（可选）"), en: "Street Address 2", ac: "address-line2", full: true },
+        { key: "city", label: L("City", "城市"), en: "City", ac: "address-level2" },
+        { key: "state", label: L("State/Province", "州/省"), en: "State/Province", ac: "address-level1" },
+        { key: "zip", label: zipLb, en: zipEn, ac: "postal-code" },
+        { key: "phone", label: L("Phone Number", "电话号码"), en: "Phone Number", ac: "tel" },
+        { key: "country", label: L("Country/Region", "国家/地区"), en: "Country/Region", ac: "country-name", full: true }
+      ];
+    }
+    if (currentBillingTpl === "stripe") {
+      return [
+        { key: "email", label: L("Email", "邮箱"), en: "Email", ac: "email", full: true },
+        { key: "cardNumber", label: L("Card number", "卡号"), en: "Card number", ac: "cc-number", full: true },
+        { key: "cardExpiry", label: L("MM / YY", "有效期"), en: "MM / YY", ac: "cc-exp" },
+        { key: "cardCvv", label: L("CVC", "安全码"), en: "CVC", ac: "cc-csc" },
+        { key: "fullName", label: L("Cardholder name", "持卡人姓名"), en: "Cardholder name", ac: "cc-name", full: true },
+        { key: "street", label: L("Billing address", "账单地址"), en: "Billing address", ac: "street-address", full: true },
+        { key: "city", label: L("City", "城市"), en: "City", ac: "address-level2" },
+        { key: "state", label: L("State/Province", "州/省"), en: "State/Province", ac: "address-level1" },
+        { key: "zip", label: zipLb, en: zipEn, ac: "postal-code" },
+        { key: "country", label: L("Country or region", "国家/地区"), en: "Country or region", ac: "country-name" }
+      ];
+    }
+    if (currentBillingTpl === "amazon") {
+      return [
+        { key: "fullName", label: L("Full name", "收件人全名"), en: "Full name", ac: "name", full: true },
+        { key: "phone", label: L("Phone number", "联系电话"), en: "Phone number", ac: "tel", full: true },
+        { key: "line1", label: L("Address Line 1", "街道地址"), en: "Address Line 1", ac: "address-line1", full: true },
+        { key: "line2", label: L("Apt, suite, unit (Optional)", "单元/门牌（可选）"), en: "Address Line 2", ac: "address-line2", full: true },
+        { key: "city", label: L("City", "城市"), en: "City", ac: "address-level2" },
+        { key: "state", label: L("State/Province", "州/省"), en: "State/Province", ac: "address-level1" },
+        { key: "zip", label: zipLb, en: zipEn, ac: "postal-code" },
+        { key: "country", label: L("Country/Region", "国家/地区"), en: "Country/Region", ac: "country-name" }
+      ];
+    }
+    if (currentBillingTpl === "paypal") {
+      return [
+        { key: "firstName", label: L("First name", "名"), en: "First name", ac: "given-name" },
+        { key: "lastName", label: L("Last name", "姓"), en: "Last name", ac: "family-name" },
+        { key: "line1", label: L("Street address", "街道地址"), en: "Street address", ac: "address-line1", full: true },
+        { key: "line2", label: L("Apt., ste., bldg. (Optional)", "公寓/套房（可选）"), en: "Apt/Suite", ac: "address-line2", full: true },
+        { key: "city", label: L("City", "城市"), en: "City", ac: "address-level2" },
+        { key: "state", label: L("State/Province", "州/省"), en: "State/Province", ac: "address-level1" },
+        { key: "zip", label: zipLb, en: zipEn, ac: "postal-code" },
+        { key: "phone", label: L("Mobile phone", "手机号"), en: "Mobile phone", ac: "tel" },
+        { key: "country", label: L("Country/Region", "国家/地区"), en: "Country/Region", ac: "country-name", full: true }
+      ];
+    }
+    // 默认 Google 账单地址表单
+    const rows = [
+      { key: "firstName", label: L("First name", "名"), en: "First name", ac: "given-name" },
+      { key: "lastName", label: L("Last name", "姓"), en: "Last name", ac: "family-name" },
+      { key: "street", label: L("Billing address", "账单地址"), en: "Billing address", ac: "address-line1", full: true },
+      { key: "city", label: L("City", "城市"), en: "City", ac: "address-level2" },
+      { key: "state", label: L("State/Province", "州/省"), en: "State/Province", ac: "address-level1" },
+      { key: "zip", label: zipLb, en: zipEn, ac: "postal-code", tip: t("billing.tipZip") },
+      { key: "country", label: L("Country/Region", "国家/地区"), en: "Country/Region", ac: "country-name" }
+    ];
+    if (hasGst) rows.push({ key: "gst", label: gstLb, en: gstEn, full: true, info: true });
+    return rows;
+  }
+
   function billingFormText() {
-    const L = {
-      firstName: "First name", lastName: "Last name", street: "Billing address", city: "City",
-      state: "State/Province", zip: zipLabelText(), country: "Country/Region", gst: gstLabelText()
-    };
-    return ["firstName", "lastName", "street", "city", "state", "zip", "country"]
-      .concat(current.billing.gst ? ["gst"] : [])
-      .map((k) => `${L[k]}: ${billingValue(k)}`).join("\n");
+    return billingTemplateFields()
+      .map((f) => ({ en: f.en, val: billingValue(f.key) }))
+      .filter((x) => x.val)
+      .map((x) => `${x.en}: ${x.val}`).join("\n");
+  }
+
+  function zipLabelEn() {
+    const cc = currentCountry;
+    if (cc === "IN") return "PIN code";
+    return ZIP_LABELS[cc] || "Postal code";
   }
 
   function zipLabelText() {
-    const cc = currentCountry;
-    if (cc === "IN") return "PIN code";
-    return ZIP_LABELS[cc] || (lang === "zh" ? "邮编" : "Postal code");
+    const en = zipLabelEn();
+    return lang === "zh" ? `${en} 邮编` : en;
   }
 
   function fieldLabel(k) {
     const map = lang === "zh"
-      ? { firstName: "名", lastName: "姓", street: "账单地址", city: "城市", state: "州/省", zip: "邮编", country: "国家/地区", gst: "税号" }
-      : { firstName: "First name", lastName: "Last name", street: "Billing address", city: "City", state: "State/Province", zip: "Postal code", country: "Country/Region", gst: "Tax ID" };
+      ? { firstName: "名", lastName: "姓", fullName: "全名", street: "账单地址", line1: "街道地址", line2: "公寓/楼层", city: "城市", state: "州/省", zip: "邮编", country: "国家/地区", phone: "电话", email: "邮箱", cardNumber: "卡号", cardExpiry: "有效期", cardCvv: "安全码", gst: "税号" }
+      : { firstName: "First name", lastName: "Last name", fullName: "Full name", street: "Billing address", line1: "Address Line 1", line2: "Address Line 2", city: "City", state: "State/Province", zip: "Postal code", country: "Country/Region", phone: "Phone", email: "Email", cardNumber: "Card number", cardExpiry: "Expiry", cardCvv: "CVC", gst: "Tax ID" };
     return map[k] || k;
+  }
+
+  function gstLabelEn() {
+    const pair = GST_LABELS[currentCountry];
+    return pair ? pair[0] : "GSTIN (optional)";
   }
 
   function gstLabelText() {
@@ -971,18 +1130,61 @@
 
   function renderBilling() {
     if (!current) return;
-    BF_FIELDS.forEach((k) => {
-      const el = $("bf-" + k);
-      if (el) el.value = k === "gst" ? (current.billing.gst || "") : billingValue(k);
+    const grid = $("bfGrid");
+    if (!grid) return;
+    const fields = billingTemplateFields();
+    grid.innerHTML = fields.map((f) => {
+      const val = billingValue(f.key);
+      const cls = "bf-field" + (f.full ? " full" : "");
+      const titleAttr = f.tip ? ` title="${ID.escHtml(f.tip)}"` : "";
+      const acAttr = f.ac ? ` autocomplete="${ID.escHtml(f.ac)}"` : "";
+      const infoHtml = f.info ? `<span class="bf-info" title="GST / GSTIN"><svg><use href="#i-info"/></svg></span>` : "";
+      return `<label class="${cls}" data-copy-field="${ID.escHtml(f.key)}"${titleAttr}><span class="bf-label">${ID.escHtml(f.label)}</span><input type="text" id="bf-${ID.escHtml(f.key)}" value="${ID.escHtml(val)}" placeholder="--"${acAttr} readonly tabindex="-1">${infoHtml}</label>`;
+    }).join("");
+    document.querySelectorAll("#bfTplTabs button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.bfTpl === currentBillingTpl);
     });
-    const zipField = $("bfZipField");
-    if (zipField) { $("bf-lblZip").textContent = zipLabelText(); zipField.title = t("billing.tipZip"); }
-    const gstField = $("bfGstField");
-    if (gstField) {
-      const has = !!(current.billing && current.billing.gst);
-      gstField.hidden = !has;
-      if (has) $("bf-lblGst").textContent = gstLabelText();
+  }
+
+  /* ================= 按区块局部重随（换身份 / 换地址 / 换卡） ================= */
+  function rerollSection(section) {
+    if (!current) return generate();
+    const fresh = buildRecord({ ignoreLocks: true, allowOsm: section === "addr" });
+    if (!fresh) return;
+    if (section === "profile") {
+      [
+        "fullName", "gender", "title", "dob", "age", "zodiac",
+        "nationalId", "nationalIdLabelZh", "nationalIdLabelEn", "secondaryId", "secondaryIdLabel",
+        "hair", "bloodType", "bodyStats", "education",
+        "occupation", "company", "department", "salary", "accountDisplayName", "transactionDesc",
+        "username", "password", "securityQuestion", "securityAnswer", "email", "personalUrl"
+      ].forEach((k) => { current[k] = fresh[k]; });
+      current.billing.firstName = fresh.billing.firstName;
+      current.billing.lastName = fresh.billing.lastName;
+      current.addrBlock = composeAddressStrings(
+        current.countryCode, META[current.countryCode], current.street, current.city,
+        current.state, current.stateFull, current.zip, current.fullName, current.country
+      ).addrBlock;
+    } else if (section === "addr") {
+      [
+        "street", "city", "state", "stateFull", "zip", "phone", "phoneVariants",
+        "fullAddress", "variants", "addrBlock", "location", "timezone", "ianaTz"
+      ].forEach((k) => { current[k] = fresh[k]; });
+      current.billing.street = fresh.billing.street;
+      current.billing.city = fresh.billing.city;
+      current.billing.region = fresh.billing.region;
+      current.billing.zip = fresh.billing.zip;
+      current.billing.gst = fresh.billing.gst;
+      const comp = composeAddressStrings(
+        current.countryCode, META[current.countryCode], current.street, current.city,
+        current.state, current.stateFull, current.zip, current.fullName, current.country
+      );
+      current.addrBlock = comp.addrBlock;
+    } else if (section === "card") {
+      ["cardType", "cardNumber", "cardExpiry", "cardCvv", "bankAccount", "swift"].forEach((k) => { current[k] = fresh[k]; });
     }
+    render();
+    toast(t("toast.rerolled"));
   }
 
   function updateCountryUI() {
@@ -996,8 +1198,8 @@
     $("lblStateFull").textContent = (lang === "zh" ? lb + "全名：" : "Full " + lb + ":");
     $("lblRegionFilter").textContent = (lang === "zh" ? "选择" : "Select ") + lb;
     $("heroCountry").textContent = `${countryName(currentCountry)} ${flagOf(currentCountry)}`;
-    $("btnTaxFree").disabled = currentCountry !== "US";
-    $("btnTaxFree").title = currentCountry === "US" ? "" : t("q.taxFreeTip");
+    $("btnTaxFree").disabled = false;
+    $("btnTaxFree").title = t("q.taxFreeTip");
     renderHotCities();
   }
 
@@ -1050,7 +1252,26 @@
     if ($("selCity") && $("selCity").value) p.set("city", $("selCity").value);
     if (current.seed) p.set("seed", current.seed);
     if ($("chkZip4") && $("chkZip4").checked && current.countryCode === "US") p.set("zip4", "1");
+    const dom = getCustomEmailDomain();
+    if (dom) p.set("emailDomain", dom);
     return `${base}?${p.toString()}`;
+  }
+
+  function copyCompactText() {
+    if (!current) return "";
+    const L = I18N[lang].labels;
+    const c = current;
+    const addr = (c.variants && c.variants[currentAddrLang]) || c.fullAddress;
+    return [
+      `${L.fullName}: ${c.fullName}`,
+      `${L.fullAddress}: ${addr}`,
+      `${L.zip}: ${c.zip}`,
+      `${L.phone}: ${currentPhoneDisplay()}`,
+      `${L.email}: ${c.email}`,
+      `${L.cardNumber}: ${c.cardNumber}`,
+      `${L.cardExpiry}: ${c.cardExpiry}`,
+      `${L.cardCvv}: ${c.cardCvv}`
+    ].join("\n");
   }
 
   async function copyShareLink() {
@@ -1668,6 +1889,16 @@
       <p style="font-size:12px;color:var(--muted);margin-top:10px">${lang === "zh"
         ? "提示：书签里打包了当前这一套生成数据；每次重新生成新身份后，再次打开本弹窗复制脚本或拖入即可更新。"
         : "Tip: This bookmarklet bundles the current identity snapshot."}</p>
+      <div class="ext-card">
+        <h4>${lang === "zh" ? "🧩 Chrome / Edge Manifest V3 自动填表扩展（绕过严格 CSP 拦截）" : "🧩 Chrome / Edge Manifest V3 Auto-fill Extension (Bypass Strict CSP)"}</h4>
+        <p>${lang === "zh"
+          ? "如果目标网站开启了严格 CSP 拦截书签脚本，可下载内置扩展包：解压后打开 <code>chrome://extensions</code> → 开启右上角「开发者模式」→ 点击「加载已解压的扩展程序」选择目录，按 <code>Alt+Shift+F</code> 或右键菜单即可任意页面一键填表。"
+          : "For strict-CSP sites that block bookmarklets: download and unzip, open <code>chrome://extensions</code>, enable Developer Mode, click Load unpacked, then press <code>Alt+Shift+F</code> or right-click to autofill."}</p>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <a class="btn solid" href="extension/adress-autofill-mv3.zip" download="adress-autofill-mv3.zip" style="text-decoration:none">${lang === "zh" ? "⬇ 下载 Chrome / Edge 扩展包 (.zip)" : "⬇ Download MV3 Extension (.zip)"}</a>
+          <button type="button" class="btn soft" id="btnCopyExtJson">${lang === "zh" ? "复制当前身份 JSON（供扩展导入）" : "Copy Identity JSON for Extension"}</button>
+        </div>
+      </div>
     `;
     openModal(t("modal.bookmarklet"), html);
     // 直接通过 DOM 属性赋值 href，避免 innerHTML 对 javascript: 的潜在转义问题
@@ -1678,6 +1909,61 @@
     }
     $("btnCopyBmCode").onclick = async () => {
       const ok = await copyText(code.replace(/^javascript:/, ""));
+      toast(ok ? t("toast.copied") : t("toast.copyFail"));
+    };
+    const btnExtJson = $("btnCopyExtJson");
+    if (btnExtJson) {
+      btnExtJson.onclick = async () => {
+        const ok = await copyText(JSON.stringify(current, null, 2));
+        toast(ok ? t("toast.copied") : t("toast.copyFail"));
+      };
+    }
+  }
+
+  function openSnippetsModal() {
+    if (!current) return;
+    const origin = (location.origin && location.origin !== "null") ? location.origin : "https://adress-1kx.pages.dev";
+    const sn = ID.buildDevSnippets(current, origin, {
+      state: $("selState") ? $("selState").value : "",
+      city: $("selCity") ? $("selCity").value : "",
+      zip4: $("chkZip4") && $("chkZip4").checked,
+      unit: $("chkUnit") && $("chkUnit").checked,
+      emailDomain: getCustomEmailDomain()
+    });
+    const tabs = [
+      { id: "curl", label: "cURL" },
+      { id: "fetchJs", label: "JavaScript (fetch)" },
+      { id: "python", label: "Python (requests)" },
+      { id: "playwright", label: "Playwright 自动填表" }
+    ];
+    let activeKey = "curl";
+    const html = `
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">${lang === "zh"
+        ? `基于当前条件实时生成（国家 <code>${ID.escHtml(current.countryCode)}</code> · Seed <code>${ID.escHtml(current.seed)}</code>）：`
+        : `Generated from current selection (Country <code>${ID.escHtml(current.countryCode)}</code> · Seed <code>${ID.escHtml(current.seed)}</code>):`}</p>
+      <div class="code-tabs" id="snipTabs">
+        ${tabs.map((x, i) => `<button type="button" class="code-tab${i === 0 ? " active" : ""}" data-snip="${x.id}">${ID.escHtml(x.label)}</button>`).join("")}
+      </div>
+      <textarea id="snipCodeArea" class="code-block" readonly spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button type="button" class="btn solid" id="btnCopySnip"><svg style="width:14px;height:14px"><use href="#i-copy"/></svg><span>${lang === "zh" ? "复制当前代码" : "Copy Code"}</span></button>
+        <a class="btn soft" href="${ID.escHtml(sn.apiUrl)}" target="_blank" rel="noopener" style="text-decoration:none">${lang === "zh" ? "在浏览器中预览 API JSON ↗" : "Preview API JSON ↗"}</a>
+      </div>
+    `;
+    openModal(t("modal.snippets"), html);
+    const area = $("snipCodeArea");
+    const syncCode = () => { if (area) area.value = sn[activeKey] || ""; };
+    syncCode();
+    document.querySelectorAll("#snipTabs button").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#snipTabs button").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        activeKey = b.dataset.snip;
+        syncCode();
+      });
+    });
+    $("btnCopySnip").onclick = async () => {
+      const ok = await copyText(sn[activeKey] || "");
       toast(ok ? t("toast.copied") : t("toast.copyFail"));
     };
   }
@@ -2109,6 +2395,65 @@
         else { const out = $("cvalResult"); out.classList.remove("show"); }
       });
     }
+
+    // 综合校验器 Tab（信用卡 / 证件·IBAN·邮编）
+    document.querySelectorAll("#valModeTabs button").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#valModeTabs button").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        const isId = b.dataset.valMode === "id";
+        if ($("cvalPanel")) $("cvalPanel").hidden = isId;
+        if ($("idvalPanel")) $("idvalPanel").hidden = !isId;
+      });
+    });
+
+    function runIdValidator() {
+      const inp = $("idvalInput");
+      const out = $("idvalResult");
+      const kind = $("idvalKind") ? $("idvalKind").value : "auto";
+      if (!inp || !out) return;
+      const raw = inp.value.trim();
+      if (!raw) { out.classList.remove("show"); return; }
+      const r = ID.validateAnyId(raw, kind, currentCountry);
+      const badge = r.valid
+        ? `<span class="cval-badge ok">✓ ${lang === "zh" ? "校验通过" : "Valid"}</span>`
+        : `<span class="cval-badge bad">✗ ${lang === "zh" ? "校验未通过" : "Invalid"}</span>`;
+      const typeLabel = lang === "zh" ? r.labelZh : r.labelEn;
+      const detail = lang === "zh" ? r.detailZh : r.detailEn;
+      out.innerHTML = `${badge}<div class="cval-meta"><b>${ID.escHtml(typeLabel)}</b> · ${ID.escHtml(detail)}${r.normalized ? ` · <button type="button" class="cval-chip" data-copy-val="${ID.escHtml(r.normalized)}">${ID.escHtml(r.normalized)}</button>` : ""}</div>`;
+      out.classList.add("show");
+      const chip = out.querySelector(".cval-chip");
+      if (chip) {
+        chip.addEventListener("click", async () => {
+          const ok = await copyText(chip.dataset.copyVal);
+          if (ok) toast(t("toast.copied"));
+        });
+      }
+    }
+
+    if ($("idvalBtn")) {
+      $("idvalBtn").addEventListener("click", runIdValidator);
+      $("idvalInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runIdValidator(); } });
+      $("idvalKind").addEventListener("change", () => { if ($("idvalInput").value.trim()) runIdValidator(); });
+      if ($("btnFillIdNat")) $("btnFillIdNat").addEventListener("click", () => {
+        if (!current || !current.nationalId) return;
+        $("idvalKind").value = "auto";
+        $("idvalInput").value = current.nationalId;
+        runIdValidator();
+      });
+      if ($("btnFillIdBank")) $("btnFillIdBank").addEventListener("click", () => {
+        if (!current || !current.bankAccount) return;
+        $("idvalKind").value = /^[A-Z]{2}\d{2}/.test(current.bankAccount.replace(/\s+/g, "")) ? "iban" : "auto";
+        $("idvalInput").value = current.bankAccount;
+        runIdValidator();
+      });
+      if ($("btnFillIdZip")) $("btnFillIdZip").addEventListener("click", () => {
+        if (!current || !current.zip) return;
+        $("idvalKind").value = "postal";
+        $("idvalInput").value = current.zip;
+        runIdValidator();
+      });
+    }
   }
 
   /* ================= 全局 API ================= */
@@ -2190,12 +2535,96 @@
   function bind() {
     $("btnGen").addEventListener("click", () => generate());
     $("btnRegen").addEventListener("click", () => generate());
-    $("btnTaxFree").addEventListener("click", () => generate({ taxFree: true }));
+    $("btnTaxFree").addEventListener("click", async () => {
+      if (currentCountry !== "US") {
+        await setCountry("US");
+      }
+      generate({ taxFree: true });
+    });
+    document.querySelectorAll("#taxQuickBar [data-tax-preset]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const preset = btn.dataset.taxPreset;
+        if (preset === "US") {
+          if (currentCountry !== "US") await setCountry("US");
+          generate({ taxFree: true });
+        } else if (preset === "CA_AB") {
+          if (currentCountry !== "CA") await setCountry("CA");
+          if (window._combos) { window._combos.selectState("AB"); window._combos.selectCity(""); }
+          generate({ state: "AB" });
+        } else if (preset === "AE" || preset === "CH") {
+          if (currentCountry !== preset) await setCountry(preset);
+          else generate();
+        }
+        toast(lang === "zh" ? `已切换免税/低税区 · ${btn.textContent.trim()}` : `Switched · ${btn.textContent.trim()}`);
+      });
+    });
     $("btnCopyAll").addEventListener("click", async (e) => {
       const ok = await copyText(copyAllText());
       toast(ok ? t("toast.copyAll") : t("toast.copyFail"));
       flash(e.currentTarget);
     });
+    if ($("btnCopyCompact")) {
+      $("btnCopyCompact").addEventListener("click", async (e) => {
+        const ok = await copyText(copyCompactText());
+        toast(ok ? t("toast.copyCompact") : t("toast.copyFail"));
+        flash(e.currentTarget);
+      });
+    }
+    if ($("btnCodeSnippets")) $("btnCodeSnippets").addEventListener("click", openSnippetsModal);
+    if ($("btnRerollProfile")) $("btnRerollProfile").addEventListener("click", () => rerollSection("profile"));
+    if ($("btnRerollAddr")) $("btnRerollAddr").addEventListener("click", () => rerollSection("addr"));
+    if ($("btnRerollCard")) $("btnRerollCard").addEventListener("click", () => rerollSection("card"));
+    if ($("btnAvatarSvg")) $("btnAvatarSvg").addEventListener("click", downloadAvatarSvg);
+    if ($("btnAvatarPng")) $("btnAvatarPng").addEventListener("click", downloadAvatarPng);
+
+    // 自定义邮箱域名持久化与即时刷新
+    if ($("customEmailDomain")) {
+      $("customEmailDomain").value = localStorage.getItem("addr_custom_email_domain") || "";
+      $("customEmailDomain").addEventListener("change", () => {
+        const v = $("customEmailDomain").value.trim().replace(/^@+/, "");
+        $("customEmailDomain").value = v;
+        if (v) localStorage.setItem("addr_custom_email_domain", v);
+        else localStorage.removeItem("addr_custom_email_domain");
+        if (current) rerollSection("profile");
+      });
+    }
+
+    // 所有数据行的字段值文本支持点击直接复制
+    document.querySelectorAll(".row").forEach((row) => {
+      const valEl = row.querySelector(".val");
+      const cpBtn = row.querySelector(".cp[data-copy]");
+      if (!valEl || !cpBtn) return;
+      valEl.classList.add("copyable");
+      valEl.title = lang === "zh" ? "点击直接复制" : "Click to copy";
+      valEl.addEventListener("click", async () => {
+        if (!current) return;
+        const k = cpBtn.dataset.copy;
+        const v = k === "phone" ? currentPhoneDisplay()
+          : k === "fullAddress" ? ((current.variants && current.variants[currentAddrLang]) || current.fullAddress)
+          : current[k];
+        if (!v || v === "--") return;
+        const ok = await copyText(String(v));
+        if (ok) { toast(`${t("toast.copied")} · ${String(v).slice(0, 32)}`); flash(valEl); flash(cpBtn); }
+        else toast(t("toast.copyFail"));
+      });
+    });
+
+    // PWA 安装提示监听
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if ($("navInstallBtn")) $("navInstallBtn").hidden = false;
+    });
+    if ($("navInstallBtn")) {
+      $("navInstallBtn").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        $("navInstallBtn").hidden = true;
+      });
+    }
     $("btnExport").addEventListener("click", () => exportJson());
     $("btnExportCsv").addEventListener("click", () => exportCsv([current]));
     $("btnUpdate").addEventListener("click", openUpdateModal);
@@ -2272,17 +2701,26 @@
       if (ok) flash(e.currentTarget);
     });
 
-    document.querySelectorAll("#billingForm [data-copy-field]").forEach((f) => {
-      const field = f.getAttribute("data-copy-field");
-      f.addEventListener("click", async (e) => {
+    // 账单表单多平台模板切换与事件委托点击复制
+    document.querySelectorAll("#bfTplTabs button").forEach((b) => {
+      b.addEventListener("click", () => {
+        currentBillingTpl = b.dataset.bfTpl || "google";
+        localStorage.setItem("addr_billing_tpl", currentBillingTpl);
+        renderBilling();
+      });
+    });
+    if ($("bfGrid")) {
+      $("bfGrid").addEventListener("click", async (e) => {
+        const f = e.target.closest("[data-copy-field]");
+        if (!f || !current) return;
         e.preventDefault();
-        if (!current) return;
+        const field = f.getAttribute("data-copy-field");
         const val = field === "gst" ? (current.billing.gst || "") : billingValue(field);
         if (!val) return;
         const ok = await copyText(val);
         if (ok) { toast(t("toast.copied") + " · " + fieldLabel(field) + "：" + val); flash(f); }
       });
-    });
+    }
     $("btnFillForm").addEventListener("click", () => { if (current) renderBilling(); toast(t("billing.filled")); });
     $("btnCopyForm").addEventListener("click", async (e) => {
       if (!current) return;
@@ -2469,6 +2907,16 @@ curl "${origin}/api/generate?country=US&amp;free=1&amp;zip4=1"</pre>
     }
     if (p.get("unit") === "0" && $("chkUnit")) $("chkUnit").checked = false;
     if (p.get("amapkey")) localStorage.setItem("addr_amap_key", p.get("amapkey"));
+    if (p.get("emailDomain") && $("customEmailDomain")) {
+      const dom = p.get("emailDomain").trim().replace(/^@+/, "");
+      $("customEmailDomain").value = dom;
+      localStorage.setItem("addr_custom_email_domain", dom);
+    }
+
+    // 注册 PWA Service Worker（仅 http(s) 环境，file:// 安全跳过）
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
 
     const opts = {};
     if (p.get("free") === "1") opts.taxFree = true;

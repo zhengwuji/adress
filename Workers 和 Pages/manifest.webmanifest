@@ -1,0 +1,25 @@
+{
+  "name": "真实地址生成器 · Realistic Address Generator",
+  "short_name": "地址生成器",
+  "description": "全球36国真实住宅地址、多平台账单表单、合规测试证件号与支付沙箱测试工具（支持离线使用）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#2563eb",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

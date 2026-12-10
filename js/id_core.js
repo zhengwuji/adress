@@ -544,18 +544,29 @@
     return [head, sep].concat(rows).join("\n");
   }
 
-  /* ================= 6. 一键填表 Bookmarklet 代码生成 ================= */
+  /* ================= 6. 一键填表 Bookmarklet 代码生成（兼容 Google / Apple / Stripe / Amazon / PayPal） ================= */
+  function splitStreetLines(street) {
+    const s = String(street || "").trim();
+    const m = s.match(/^(.*?)\s+((?:Apt|Suite|Ste|Unit|#)\s*[A-Za-z0-9-]+)$/i);
+    return m ? { line1: m[1].trim(), line2: m[2].trim() } : { line1: s, line2: "" };
+  }
+
   function buildBookmarkletCode(rec) {
+    const sl = splitStreetLines(rec.street || "");
+    const expParts = String(rec.cardExpiry || "").split("/");
     const data = {
       firstName: rec.billing ? rec.billing.firstName : "",
       lastName: rec.billing ? rec.billing.lastName : "",
       fullName: rec.fullName || "",
       street: rec.street || "",
+      line1: sl.line1,
+      line2: sl.line2,
       city: rec.city || "",
       state: rec.stateFull || rec.state || "",
       stateShort: rec.state || "",
       zip: rec.zip || "",
       country: rec.billing ? rec.billing.countryEn : (rec.country || ""),
+      countryCode: rec.countryCode || "",
       phone: rec.phone || "",
       email: rec.email || "",
       username: rec.username || "",
@@ -563,10 +574,340 @@
       company: rec.company || "",
       cardNumber: (rec.cardNumber || "").replace(/\s/g, ""),
       cardExpiry: rec.cardExpiry || "",
+      expMonth: expParts[0] || "",
+      expYear: expParts[1] ? "20" + expParts[1] : "",
       cardCvv: rec.cardCvv || ""
     };
     const jsonStr = JSON.stringify(data);
-    return `javascript:(function(){var d=${jsonStr};var rules=[[/(first|given)[_-]?name|fname/i,d.firstName],[/(last|family|sur)[_-]?name|lname/i,d.lastName],[/full[_-]?name|^name$|cardholder|cc-name/i,d.fullName],[/street|address[_-]?1|addr1|billing[_-]?address|line1/i,d.street],[/city|locality|town/i,d.city],[/state|province|region|prefecture/i,d.state],[/zip|postal|postcode|pincode/i,d.zip],[/country/i,d.country],[/phone|tel|mobile/i,d.phone],[/email|e-mail/i,d.email],[/user[_-]?name|login/i,d.username],[/pass(word)?|pwd/i,d.password],[/company|org/i,d.company],[/card[_-]?num|cc-number|pan/i,d.cardNumber],[/exp(iry|iration)?|cc-exp/i,d.cardExpiry],[/cvv|cvc|csc|security[_-]?code/i,d.cardCvv]];var set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;var n=0;document.querySelectorAll('input,textarea,select').forEach(function(el){if(el.disabled||el.readOnly||el.type==='hidden'||el.type==='submit'||el.type==='button')return;var key=[el.name,el.id,el.autocomplete,el.placeholder,el.getAttribute('aria-label')].join(' ');for(var i=0;i<rules.length;i++){if(rules[i][0].test(key)&&rules[i][1]){if(el.tagName==='INPUT'&&set){set.call(el,rules[i][1]);}else{el.value=rules[i][1];}el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));n++;break;}}});alert('Auto-filled '+n+' field(s)');})();`;
+    return `javascript:(function(){var d=${jsonStr};var rules=[[/(first|given)[_-]?name|fname/i,d.firstName],[/(last|family|sur)[_-]?name|lname/i,d.lastName],[/full[_-]?name|^name$|cardholder|cc-name|recipient/i,d.fullName],[/address[_-]?line[_-]?2|addr2|line2|apt|suite|unit|building/i,d.line2],[/street|address[_-]?line[_-]?1|address[_-]?1|addr1|billing[_-]?address|line1|street-address/i,d.line1||d.street],[/city|locality|town|address-level2/i,d.city],[/state|province|region|prefecture|address-level1/i,d.state],[/zip|postal|postcode|pincode|cep|eircode/i,d.zip],[/country/i,d.country],[/phone|tel|mobile/i,d.phone],[/email|e-mail/i,d.email],[/user[_-]?name|login/i,d.username],[/pass(word)?|pwd/i,d.password],[/company|org/i,d.company],[/card[_-]?num|cc-number|pan/i,d.cardNumber],[/exp[_-]?month|cc-exp-month/i,d.expMonth],[/exp[_-]?year|cc-exp-year/i,d.expYear],[/exp(iry|iration)?|cc-exp/i,d.cardExpiry],[/cvv|cvc|csc|security[_-]?code/i,d.cardCvv]];var setIn=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;var setTa=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set;var n=0;document.querySelectorAll('input,textarea,select').forEach(function(el){if(el.disabled||el.readOnly||el.type==='hidden'||el.type==='submit'||el.type==='button')return;var key=[el.name,el.id,el.autocomplete,el.placeholder,el.getAttribute('aria-label')].join(' ');for(var i=0;i<rules.length;i++){if(rules[i][0].test(key)&&rules[i][1]){if(el.tagName==='INPUT'&&setIn){setIn.call(el,rules[i][1]);}else if(el.tagName==='TEXTAREA'&&setTa){setTa.call(el,rules[i][1]);}else{el.value=rules[i][1];}el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));n++;break;}}});alert('Auto-filled '+n+' field(s)');})();`;
+  }
+
+  /* ================= 7. 综合校验器（IBAN / 各国证件号 / 36 国邮编） ================= */
+  const IBAN_LEN = {
+    AD: 24, AE: 23, AT: 20, BE: 16, BR: 29, CH: 21, DE: 22, DK: 18, ES: 24,
+    FI: 18, FR: 27, GB: 22, IE: 22, IT: 27, NL: 18, NO: 15, PL: 28, PT: 25,
+    SE: 24, TR: 26
+  };
+
+  function validateIban(raw) {
+    const s = String(raw || "").replace(/\s+/g, "").toUpperCase();
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)) {
+      return { valid: false, kind: "iban", labelZh: "IBAN 国际银行账号", labelEn: "IBAN", detailZh: "格式不符合 IBAN 规范（需为 2 位国家码 + 2 位校验位 + 账号）", detailEn: "Invalid IBAN structure", normalized: s };
+    }
+    const cc = s.slice(0, 2);
+    if (IBAN_LEN[cc] && s.length !== IBAN_LEN[cc]) {
+      return { valid: false, kind: "iban", labelZh: "IBAN 国际银行账号", labelEn: "IBAN", detailZh: `${cc} 国家 IBAN 应为 ${IBAN_LEN[cc]} 位，当前 ${s.length} 位`, detailEn: `${cc} IBAN must be ${IBAN_LEN[cc]} chars (got ${s.length})`, normalized: s };
+    }
+    const rearr = s.slice(4) + s.slice(0, 4);
+    let rem = 0;
+    for (let i = 0; i < rearr.length; i++) {
+      const code = rearr.charCodeAt(i);
+      const chunk = code >= 65 ? String(code - 55) : rearr[i];
+      for (let j = 0; j < chunk.length; j++) rem = (rem * 10 + Number(chunk[j])) % 97;
+    }
+    const ok = rem === 1;
+    return {
+      valid: ok, kind: "iban", labelZh: "IBAN 国际银行账号", labelEn: "IBAN",
+      detailZh: ok ? `国家 ${cc} · 长度 ${s.length} 位 · ISO 7064 Mod 97-10 校验通过` : `Mod 97 余数为 ${rem}（应为 1），校验位无效`,
+      detailEn: ok ? `Country ${cc} · ${s.length} chars · ISO 7064 Mod 97-10 valid` : `Mod 97 remainder ${rem} (expected 1)`,
+      normalized: s.replace(/(.{4})/g, "$1 ").trim()
+    };
+  }
+
+  function validateCnId(raw) {
+    const s = String(raw || "").replace(/\s+/g, "").toUpperCase();
+    if (!/^\d{17}[\dX]$/.test(s)) {
+      return { valid: false, kind: "cn_id", labelZh: "中国 18 位身份证", labelEn: "China 18-digit ID", detailZh: "需为 17 位数字 + 1 位校验位（0-9/X）", detailEn: "Must be 17 digits + check char (0-9/X)", normalized: s };
+    }
+    const y = Number(s.slice(6, 10)), m = Number(s.slice(10, 12)), d = Number(s.slice(12, 14));
+    const dt = new Date(y, m - 1, d);
+    const dateOk = y >= 1900 && y <= 2099 && dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    if (!dateOk) {
+      return { valid: false, kind: "cn_id", labelZh: "中国 18 位身份证", labelEn: "China 18-digit ID", detailZh: `出生日期 ${y}-${s.slice(10, 12)}-${s.slice(12, 14)} 无效`, detailEn: "Invalid birth date segment", normalized: s };
+    }
+    const expected = cnIdCheckDigit(s.slice(0, 17));
+    const ok = s[17] === expected;
+    const sexZh = Number(s[16]) % 2 === 1 ? "男" : "女";
+    const sexEn = Number(s[16]) % 2 === 1 ? "Male" : "Female";
+    return {
+      valid: ok, kind: "cn_id", labelZh: "中国 18 位身份证", labelEn: "China 18-digit ID",
+      detailZh: ok ? `MOD 11-2 校验通过 · 行政码 ${s.slice(0, 6)} · 生日 ${y}-${s.slice(10, 12)}-${s.slice(12, 14)} · 性别 ${sexZh}` : `校验位错误（应为 ${expected}，当前 ${s[17]}）`,
+      detailEn: ok ? `MOD 11-2 valid · Area ${s.slice(0, 6)} · DOB ${y}-${s.slice(10, 12)}-${s.slice(12, 14)} · ${sexEn}` : `Invalid check digit (expected ${expected}, got ${s[17]})`,
+      normalized: s
+    };
+  }
+
+  function validateUsSsn(raw) {
+    const digitsOnly = String(raw || "").replace(/[-\s]/g, "");
+    if (!/^\d{9}$/.test(digitsOnly)) {
+      return { valid: false, kind: "us_ssn", labelZh: "美国 SSN", labelEn: "US SSN", detailZh: "需为 9 位数字（AAA-GG-SSSS）", detailEn: "Must be 9 digits (AAA-GG-SSSS)", normalized: digitsOnly };
+    }
+    const area = Number(digitsOnly.slice(0, 3)), group = Number(digitsOnly.slice(3, 5)), serial = Number(digitsOnly.slice(5));
+    const ok = area !== 0 && area !== 666 && area < 900 && group !== 0 && serial !== 0;
+    const fmt = `${digitsOnly.slice(0, 3)}-${digitsOnly.slice(3, 5)}-${digitsOnly.slice(5)}`;
+    return {
+      valid: ok, kind: "us_ssn", labelZh: "美国 SSN", labelEn: "US SSN",
+      detailZh: ok ? `符合 SSA 号段规范（Area ${digitsOnly.slice(0, 3)}）` : "触发 SSA 保留禁用号段（000 / 666 / 9xx 或全零分组）",
+      detailEn: ok ? `Valid SSA structure (Area ${digitsOnly.slice(0, 3)})` : "Reserved/invalid SSA area, group, or serial",
+      normalized: fmt
+    };
+  }
+
+  function validateCaSin(raw) {
+    const d = String(raw || "").replace(/[-\s]/g, "");
+    if (!/^\d{9}$/.test(d)) {
+      return { valid: false, kind: "ca_sin", labelZh: "加拿大 SIN", labelEn: "Canada SIN", detailZh: "需为 9 位数字", detailEn: "Must be 9 digits", normalized: d };
+    }
+    const ok = luhnCheckDigit(d.slice(0, 8)) === d[8] && d[0] !== "0" && d[0] !== "8";
+    return {
+      valid: ok, kind: "ca_sin", labelZh: "加拿大 SIN", labelEn: "Canada SIN",
+      detailZh: ok ? "Luhn 模 10 校验通过" : "Luhn 校验失败或首位为保留数字（0/8）",
+      detailEn: ok ? "Valid Luhn-10 check digit" : "Invalid Luhn check digit or reserved prefix",
+      normalized: `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`
+    };
+  }
+
+  function validateBrCpf(raw) {
+    const d = String(raw || "").replace(/[.\-\s]/g, "");
+    if (!/^\d{11}$/.test(d) || /^(\d)\1{10}$/.test(d)) {
+      return { valid: false, kind: "br_cpf", labelZh: "巴西 CPF", labelEn: "Brazil CPF", detailZh: "需为 11 位非全同数字", detailEn: "Must be 11 non-identical digits", normalized: d };
+    }
+    let s1 = 0; for (let i = 0; i < 9; i++) s1 += Number(d[i]) * (10 - i);
+    const c1 = (s1 * 10) % 11 === 10 ? 0 : (s1 * 10) % 11;
+    let s2 = 0; for (let i = 0; i < 10; i++) s2 += Number(d[i]) * (11 - i);
+    const c2 = (s2 * 10) % 11 === 10 ? 0 : (s2 * 10) % 11;
+    const ok = Number(d[9]) === c1 && Number(d[10]) === c2;
+    return {
+      valid: ok, kind: "br_cpf", labelZh: "巴西 CPF", labelEn: "Brazil CPF",
+      detailZh: ok ? "双 MOD 11 校验位通过" : `校验位不匹配（应为 ${c1}${c2}）`,
+      detailEn: ok ? "Dual MOD-11 check digits valid" : `Check digits mismatch (expected ${c1}${c2})`,
+      normalized: `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`
+    };
+  }
+
+  function validateDeSteuerId(raw) {
+    const d = String(raw || "").replace(/[-\s]/g, "");
+    if (!/^[1-9]\d{10}$/.test(d)) {
+      return { valid: false, kind: "de_tax", labelZh: "德国 Steuer-ID", labelEn: "Germany Steuer-ID", detailZh: "需为 11 位且首位非 0", detailEn: "Must be 11 digits, non-zero start", normalized: d };
+    }
+    let prod = 10;
+    for (let i = 0; i < 10; i++) {
+      let sum = (Number(d[i]) + prod) % 10;
+      if (sum === 0) sum = 10;
+      prod = (2 * sum) % 11;
+    }
+    let check = 11 - prod;
+    if (check === 10) check = 0;
+    const ok = Number(d[10]) === check;
+    return {
+      valid: ok, kind: "de_tax", labelZh: "德国 Steuer-ID", labelEn: "Germany Steuer-ID",
+      detailZh: ok ? "ISO 7064 MOD 11,10 校验通过" : `校验位不匹配（应为 ${check}）`,
+      detailEn: ok ? "ISO 7064 MOD 11,10 valid" : `Check digit mismatch (expected ${check})`,
+      normalized: `${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8)}`
+    };
+  }
+
+  function validateJpMyNumber(raw) {
+    const d = String(raw || "").replace(/[-\s]/g, "");
+    if (!/^\d{12}$/.test(d)) {
+      return { valid: false, kind: "jp_mynumber", labelZh: "日本 My Number", labelEn: "Japan My Number", detailZh: "需为 12 位数字", detailEn: "Must be 12 digits", normalized: d };
+    }
+    let sum = 0;
+    for (let n = 1; n <= 11; n++) {
+      const p = Number(d[11 - n]);
+      const q = n <= 6 ? n + 1 : n - 5;
+      sum += p * q;
+    }
+    const rem = sum % 11;
+    const expected = rem <= 1 ? 0 : 11 - rem;
+    const ok = Number(d[11]) === expected;
+    return {
+      valid: ok, kind: "jp_mynumber", labelZh: "日本 My Number", labelEn: "Japan My Number",
+      detailZh: ok ? "加权 MOD 11 校验位通过" : `校验位错误（应为 ${expected}）`,
+      detailEn: ok ? "Weighted MOD-11 check digit valid" : `Check digit mismatch (expected ${expected})`,
+      normalized: `${d.slice(0, 4)}-${d.slice(4, 8)}-${d.slice(8)}`
+    };
+  }
+
+  function validateNlBsn(raw) {
+    const d = String(raw || "").replace(/[-\s.]/g, "");
+    if (!/^\d{9}$/.test(d)) {
+      return { valid: false, kind: "nl_bsn", labelZh: "荷兰 BSN", labelEn: "Netherlands BSN", detailZh: "需为 9 位数字", detailEn: "Must be 9 digits", normalized: d };
+    }
+    let sum = 0;
+    for (let i = 0; i < 8; i++) sum += Number(d[i]) * (9 - i);
+    sum -= Number(d[8]);
+    const ok = sum > 0 && sum % 11 === 0;
+    return {
+      valid: ok, kind: "nl_bsn", labelZh: "荷兰 BSN", labelEn: "Netherlands BSN",
+      detailZh: ok ? "11-proof 加权校验通过" : "11-proof 校验失败",
+      detailEn: ok ? "Valid 11-proof check" : "Failed 11-proof check",
+      normalized: d
+    };
+  }
+
+  function validateTrTckn(raw) {
+    const d = String(raw || "").replace(/[-\s]/g, "");
+    if (!/^[1-9]\d{10}$/.test(d)) {
+      return { valid: false, kind: "tr_tckn", labelZh: "土耳其 TCKN", labelEn: "Turkey TCKN", detailZh: "需为 11 位且首位非 0", detailEn: "Must be 11 digits, non-zero start", normalized: d };
+    }
+    const a = d.split("").map(Number);
+    const odd = a[0] + a[2] + a[4] + a[6] + a[8];
+    const even = a[1] + a[3] + a[5] + a[7];
+    const c10 = ((odd * 7 - even) % 10 + 10) % 10;
+    const c11 = (a.slice(0, 10).reduce((x, y) => x + y, 0)) % 10;
+    const ok = a[9] === c10 && a[10] === c11;
+    return {
+      valid: ok, kind: "tr_tckn", labelZh: "土耳其 TCKN", labelEn: "Turkey TCKN",
+      detailZh: ok ? "第 10/11 位双校验通过" : `校验位错误（应为 ${c10}${c11}）`,
+      detailEn: ok ? "Dual check digits valid" : `Check digits mismatch (expected ${c10}${c11})`,
+      normalized: d
+    };
+  }
+
+  const POSTAL_REGEX = {
+    US: /^\d{5}(?:-\d{4})?$/, CA: /^[A-Z]\d[A-Z]\s?\d[A-Z]\d$/i,
+    GB: /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i, IE: /^[A-Z\d]{3}\s?[A-Z\d]{4}$/i,
+    CN: /^\d{6}$/, JP: /^\d{3}-\d{4}$/, KR: /^\d{5}$/, IN: /^\d{6}$/,
+    DE: /^\d{5}$/, FR: /^\d{5}$/, IT: /^\d{5}$/, ES: /^\d{5}$/,
+    PT: /^\d{4}-\d{3}$/, NL: /^\d{4}\s?[A-Z]{2}$/i, BE: /^\d{4}$/,
+    AT: /^\d{4}$/, CH: /^\d{4}$/, PL: /^\d{2}-\d{3}$/, SE: /^\d{3}\s?\d{2}$/,
+    NO: /^\d{4}$/, DK: /^\d{4}$/, RU: /^\d{6}$/, TR: /^\d{5}$/,
+    BR: /^\d{5}-\d{3}$/, MX: /^\d{5}$/, AR: /^([A-Z]\d{4}[A-Z]{3}|\d{4})$/i,
+    CL: /^\d{7}$/, CO: /^\d{6}$/, AU: /^\d{4}$/, NZ: /^\d{4}$/,
+    MY: /^\d{5}$/, ID: /^\d{5}$/, TH: /^\d{5}$/, PH: /^\d{4}$/,
+    ZA: /^\d{4}$/, AE: /^(\d{5}|00000)$/
+  };
+
+  function validatePostalCode(raw, cc) {
+    const s = String(raw || "").trim();
+    const code = (cc || "US").toUpperCase();
+    const rx = POSTAL_REGEX[code];
+    if (!rx) return { valid: false, kind: "postal", labelZh: `${code} 邮编`, labelEn: `${code} Postal`, detailZh: "暂不支持该国家邮编规则", detailEn: "Unsupported country code", normalized: s };
+    const ok = rx.test(s);
+    return {
+      valid: ok, kind: "postal", labelZh: `${code} 邮编格式`, labelEn: `${code} Postal Code`,
+      detailZh: ok ? `符合 ${code} 官方邮编格式` : `不符合 ${code} 邮编格式规范`,
+      detailEn: ok ? `Matches ${code} postal format` : `Does not match ${code} postal pattern`,
+      normalized: s.toUpperCase()
+    };
+  }
+
+  function validateAnyId(raw, kind, cc) {
+    const s = String(raw || "").trim();
+    if (!s) return { valid: false, kind: kind || "auto", labelZh: "未输入", labelEn: "Empty", detailZh: "请输入 IBAN、证件号或邮编", detailEn: "Enter an IBAN, ID, or postal code", normalized: "" };
+    const k = kind || "auto";
+    if (k === "iban") return validateIban(s);
+    if (k === "cn_id") return validateCnId(s);
+    if (k === "us_ssn") return validateUsSsn(s);
+    if (k === "ca_sin") return validateCaSin(s);
+    if (k === "br_cpf") return validateBrCpf(s);
+    if (k === "de_tax") return validateDeSteuerId(s);
+    if (k === "jp_mynumber") return validateJpMyNumber(s);
+    if (k === "nl_bsn") return validateNlBsn(s);
+    if (k === "tr_tckn") return validateTrTckn(s);
+    if (k === "postal") return validatePostalCode(s, cc);
+    // auto 识别
+    const clean = s.replace(/\s+/g, "").toUpperCase();
+    if (/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(clean)) return validateIban(s);
+    if (/^\d{17}[\dX]$/.test(clean)) return validateCnId(s);
+    if (/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(s)) return validateBrCpf(s);
+    if (/^\d{4}-\d{4}-\d{4}$/.test(s) || /^\d{12}$/.test(clean)) return validateJpMyNumber(s);
+    if (/^\d{3}-\d{2}-\d{4}$/.test(s)) return validateUsSsn(s);
+    if (/^\d{3}-\d{3}-\d{3}$/.test(s)) return validateCaSin(s);
+    if (/^\d{2}\s\d{3}\s\d{3}\s\d{3}$/.test(s)) return validateDeSteuerId(s);
+    if (/^\d{11}$/.test(clean)) {
+      if (cc === "BR") return validateBrCpf(s);
+      if (cc === "TR") return validateTrTckn(s);
+      const deRes = validateDeSteuerId(s);
+      if (deRes.valid) return deRes;
+      const trRes = validateTrTckn(s);
+      if (trRes.valid) return trRes;
+      return validateBrCpf(s);
+    }
+    if (/^\d{9}$/.test(clean)) {
+      if (cc === "NL") return validateNlBsn(s);
+      if (cc === "CA") return validateCaSin(s);
+      return validateUsSsn(s);
+    }
+    return validatePostalCode(s, cc);
+  }
+
+  /* ================= 8. 确定性虚拟头像（纯本地 SVG，零外链） ================= */
+  function hashSeed32(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || "seed");
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h;
+  }
+
+  function generateAvatarSvg(seed, gender, fullName) {
+    const h = hashSeed32(`${seed}|${gender}|${fullName}`);
+    const palettes = [
+      ["#2563eb", "#60a5fa", "#dbeafe"],
+      ["#4f46e5", "#818cf8", "#e0e7ff"],
+      ["#0284c7", "#38bdf8", "#e0f2fe"],
+      ["#0d9488", "#2dd4bf", "#ccfbf1"],
+      ["#7c3aed", "#a78bfa", "#ede9fe"],
+      ["#db2777", "#f472b6", "#fce7f3"],
+      ["#d97706", "#fbbf24", "#fef3c7"],
+      ["#059669", "#34d399", "#d1fae5"]
+    ];
+    const skins = ["#f8d5b8", "#f1c29b", "#e0a97e", "#c98b5b", "#f6d8c0"];
+    const hairs = ["#1e293b", "#3f2e21", "#5c3d28", "#78350f", "#334155", "#4c1d95"];
+    const pal = palettes[h % palettes.length];
+    const skin = skins[(h >>> 4) % skins.length];
+    const hair = hairs[(h >>> 8) % hairs.length];
+    const isFemale = String(gender || "").toLowerCase().startsWith("f");
+    const initials = String(fullName || "A").trim().split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase() || "A";
+    const gid = "av" + (h & 0xffff).toString(16);
+    const hairBack = isFemale
+      ? `<path d="M34 52 C34 26 94 26 94 52 L96 86 C96 92 84 94 84 86 L84 56 L44 56 L44 86 C44 94 32 92 32 86 Z" fill="${hair}"/>`
+      : `<path d="M38 50 C38 28 90 28 90 50 C90 42 82 36 64 36 C46 36 38 42 38 50 Z" fill="${hair}"/>`;
+    const hairTop = isFemale
+      ? `<path d="M38 48 C40 28 88 28 90 48 C82 38 72 36 64 40 C55 36 45 38 38 48 Z" fill="${hair}"/>`
+      : `<path d="M39 46 C42 27 86 27 89 46 C81 37 52 35 39 46 Z" fill="${hair}"/>`;
+    const glasses = (h >>> 12) % 3 === 0
+      ? `<g stroke="#1e293b" stroke-width="2" fill="rgba(255,255,255,.22)"><rect x="46" y="51" width="15" height="10" rx="4"/><rect x="67" y="51" width="15" height="10" rx="4"/><line x1="61" y1="56" x2="67" y2="56"/></g>`
+      : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="${escHtml(fullName || "Avatar")}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${pal[0]}"/><stop offset="100%" stop-color="${pal[1]}"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#${gid})"/><circle cx="104" cy="24" r="26" fill="rgba(255,255,255,.12)"/><circle cx="22" cy="108" r="22" fill="rgba(255,255,255,.1)"/>${hairBack}<path d="M24 128 C26 98 44 88 64 88 C84 88 102 98 104 128 Z" fill="${pal[2]}"/><rect x="56" y="74" width="16" height="18" rx="7" fill="${skin}"/><circle cx="64" cy="56" r="22" fill="${skin}"/>${hairTop}<circle cx="54" cy="56" r="2.3" fill="#0f172a"/><circle cx="74" cy="56" r="2.3" fill="#0f172a"/><path d="M57 66 Q64 71 71 66" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>${glasses}<circle cx="102" cy="102" r="16" fill="#0f172a" fill-opacity=".72"/><text x="102" y="107" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">${escHtml(initials)}</text></svg>`;
+  }
+
+  /* ================= 9. 开发者代码片段生成（cURL / JS Fetch / Python / Playwright） ================= */
+  function buildDevSnippets(rec, origin, opts) {
+    const base = (origin && origin.startsWith("http") ? origin : "https://adress-1kx.pages.dev").replace(/\/$/, "");
+    const cc = (rec && rec.countryCode) || "US";
+    const seed = (rec && rec.seed) || "demo42";
+    const q = new URLSearchParams({ country: cc, seed });
+    if (opts && opts.state) q.set("state", opts.state);
+    if (opts && opts.city) q.set("city", opts.city);
+    if (opts && opts.zip4 && cc === "US") q.set("zip4", "1");
+    if (opts && opts.unit && cc === "US") q.set("unit", "1");
+    if (opts && opts.emailDomain) q.set("emailDomain", opts.emailDomain);
+    const apiUrl = `${base}/api/generate?${q.toString()}`;
+    const b = (rec && rec.billing) || {};
+    const sl = splitStreetLines((rec && rec.street) || "");
+    return {
+      apiUrl,
+      curl: `curl -s "${apiUrl}" | jq .`,
+      fetchJs: `const res = await fetch("${apiUrl}");\nconst { data } = await res.json();\nconsole.log(data.profile.fullName, data.address.formatted, data.payment.number);`,
+      python: `import requests\n\nr = requests.get("${apiUrl}", timeout=10)\ndata = r.json()["data"]\nprint(data["profile"]["fullName"], data["address"]["formatted"])`,
+      playwright: `// Playwright 自动填表测试脚本（基于当前 Seed=${seed}）\nimport { test } from '@playwright/test';\n\ntest('fill billing form', async ({ page }) => {\n  const d = ${JSON.stringify({
+        firstName: b.firstName || "",
+        lastName: b.lastName || "",
+        street: sl.line1 || "",
+        apt: sl.line2 || "",
+        city: (rec && rec.city) || "",
+        state: (rec && rec.stateFull) || "",
+        zip: (rec && rec.zip) || "",
+        country: b.countryEn || "",
+        phone: (rec && rec.phone) || "",
+        email: (rec && rec.email) || ""
+      }, null, 2)};\n  await page.goto('https://example.com/checkout');\n  await page.getByLabel(/first name/i).fill(d.firstName);\n  await page.getByLabel(/last name/i).fill(d.lastName);\n  await page.getByLabel(/address/i).first().fill(d.street);\n  await page.getByLabel(/city/i).fill(d.city);\n  await page.getByLabel(/zip|postal/i).fill(d.zip);\n  await page.getByLabel(/email/i).fill(d.email);\n});`
+    };
   }
 
   const ID_CORE = {
@@ -578,7 +919,11 @@
     COUNTRY_CTX, US_STATE_TZ, getGeoContext,
     SANDBOX_CARDS,
     escHtml, csvCell, EXPORT_COLUMNS, toCsv, toSqlInserts, toMarkdownTable,
-    buildBookmarkletCode
+    splitStreetLines, buildBookmarkletCode,
+    validateIban, validateCnId, validateUsSsn, validateCaSin, validateBrCpf,
+    validateDeSteuerId, validateJpMyNumber, validateNlBsn, validateTrTckn,
+    validatePostalCode, validateAnyId,
+    generateAvatarSvg, buildDevSnippets
   };
 
   global.ID_CORE = ID_CORE;

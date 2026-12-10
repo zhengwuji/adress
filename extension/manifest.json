@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "真实地址一键填表助手 (Address AutoFill)",
+  "version": "1.0.0",
+  "description": "一键将真实格式测试地址、账单信息与测试卡自动填入任意网页表单（支持 Google / Apple / Stripe / Amazon / PayPal，绕过 CSP 限制）",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://adress-1kx.pages.dev/*"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "真实地址一键填表",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "autofill-active-tab": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "一键填入已缓存的测试地址与账单表单"
+    }
+  }
+}

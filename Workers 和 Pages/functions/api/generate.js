@@ -79,7 +79,8 @@ function generateOne(cc, cdata, params, seedStr) {
   const localPhone = meta.phone(area, H);
   const phoneVariants = ID.formatPhoneVariants(localPhone, cc);
 
-  const domain = rand(meta.email);
+  const customDomain = (params.emailDomain || "").trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9.-]/g, "");
+  const domain = customDomain && customDomain.includes(".") ? customDomain : rand(meta.email);
   const lastAscii = loc.asciiLast ? (loc.asciiLast[last] || ascii(last) || "user") : ascii(last) || "user";
   const fAscii = ascii(first);
   const email = loc.asciiLast ? `${lastAscii}${rint(100, 9999)}@${domain}` : `${fAscii || "u"}.${lastAscii}${rint(10, 999)}@${domain}`;
@@ -118,7 +119,11 @@ function generateOne(cc, cdata, params, seedStr) {
       regionCode: stateShort,
       postalCode: zip,
       country: meta.name,
-      formatted: cc === "US" ? `${street}, ${city.n}, ${stateShort} ${zip}, United States` : `${street}, ${zip} ${city.n}, ${meta.name}`,
+      formatted: cc === "US"
+        ? `${street}, ${city.n}, ${stateShort} ${zip}, United States`
+        : cc === "JP"
+          ? `〒${zip} ${regionName} ${street}, Japan`
+          : `${street}, ${zip} ${city.n}, ${meta.name}`,
       coordinates: { lat: city.c[0], lng: city.c[1] }
     },
     geo,
@@ -148,7 +153,8 @@ export async function onRequestGet({ request, env }) {
     city: (p.get("city") || "").trim() || null,
     free: p.get("free") === "1",
     zip4: p.get("zip4") === "1",
-    unit: p.get("unit") === "1"
+    unit: p.get("unit") === "1",
+    emailDomain: (p.get("emailDomain") || "").trim() || ""
   };
 
   let cdata;

@@ -235,7 +235,39 @@ for (const cc of Object.keys(CC.IBAN_SPECS)) {
   check(md.includes("| Full Name | Postal Code |"), "Markdown header");
   check(ID.escHtml('<script>"x"</script>') === "&lt;script&gt;&quot;x&quot;&lt;/script&gt;", "HTML escaping");
   check(ID.buildBookmarkletCode(sampleRec[0]).startsWith("javascript:"), "Bookmarklet prefix");
-  console.log("ID_CORE (SSN/CN-ID/SIN/CPF/Steuer-ID/MyNumber/TFN/BSN/TCKN + Geo + Export) ok");
+
+  // 新增 P2：综合校验器（IBAN / 证件号 / 邮编）
+  const goodIban = CC.makeIban("DE", rng);
+  check(ID.validateAnyId(goodIban, "auto", "DE").valid === true, `validateIban good ${goodIban}`);
+  const badIban = goodIban.slice(0, -1) + (goodIban.endsWith("0") ? "1" : "0");
+  check(ID.validateAnyId(badIban, "iban", "DE").valid === false, `validateIban bad ${badIban}`);
+  const goodCn = ID.makeCnId(rng, { region: "Beijing", dob: "1992-05-18", gender: "Female" });
+  check(ID.validateAnyId(goodCn, "auto", "CN").valid === true, `validateCnId good ${goodCn}`);
+  check(ID.validateAnyId(goodCn.slice(0, 17) + (goodCn[17] === "X" ? "0" : "X"), "cn_id", "CN").valid === false, "validateCnId bad");
+  check(ID.validateAnyId(ID.makeUsSsn(rng), "auto", "US").valid === true, "validateUsSsn good");
+  check(ID.validateAnyId("666-12-3456", "us_ssn", "US").valid === false, "validateUsSsn reserved 666");
+  check(ID.validateAnyId(ID.makeCaSin(rng), "auto", "CA").valid === true, "validateCaSin good");
+  check(ID.validateAnyId(ID.makeBrCpf(rng), "auto", "BR").valid === true, "validateBrCpf good");
+  check(ID.validateAnyId("111.111.111-11", "br_cpf", "BR").valid === false, "validateBrCpf all-same");
+  check(ID.validateAnyId(ID.makeDeSteuerId(rng), "auto", "DE").valid === true, "validateDeSteuerId good");
+  check(ID.validateAnyId(ID.makeJpMyNumber(rng), "auto", "JP").valid === true, "validateJpMyNumber good");
+  check(ID.validateAnyId(ID.makeNlBsn(rng), "nl_bsn", "NL").valid === true, "validateNlBsn good");
+  check(ID.validateAnyId(ID.makeTrTckn(rng), "tr_tckn", "TR").valid === true, "validateTrTckn good");
+  check(ID.validatePostalCode("105-7521", "JP").valid === true, "validatePostal JP");
+  check(ID.validatePostalCode("90210", "US").valid === true, "validatePostal US");
+  check(ID.validatePostalCode("ABCDE", "US").valid === false, "validatePostal US bad");
+
+  // 确定性虚拟头像 SVG
+  const av1 = ID.generateAvatarSvg("demo42", "Male", "John Doe");
+  const av2 = ID.generateAvatarSvg("demo42", "Male", "John Doe");
+  const av3 = ID.generateAvatarSvg("demo43", "Female", "Jane Doe");
+  check(av1.startsWith("<svg") && av1 === av2 && av1 !== av3, "Avatar SVG determinism");
+
+  // 开发者代码片段生成
+  const sn = ID.buildDevSnippets({ countryCode: "JP", seed: "s1", street: "1-2-3 Ginza", city: "Ginza", stateFull: "Tokyo To", zip: "104-0061", phone: "03-1234-5678", email: "a@b.com", billing: { firstName: "Ren", lastName: "Sato", countryEn: "Japan" } }, "https://adress-1kx.pages.dev", { emailDomain: "my.io" });
+  check(sn.curl.includes("country=JP") && sn.curl.includes("emailDomain=my.io") && sn.fetchJs.includes("fetch(") && sn.python.includes("requests.get") && sn.playwright.includes("@playwright/test"), "Dev snippets generation");
+
+  console.log("ID_CORE (SSN/CN-ID/SIN/CPF/Steuer-ID/MyNumber/TFN/BSN/TCKN + Validators + Avatar + Snippets + Geo + Export) ok");
 }
 
 /* ---------- 结果 ---------- */
