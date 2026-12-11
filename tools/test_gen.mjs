@@ -236,6 +236,10 @@ for (const cc of Object.keys(CC.IBAN_SPECS)) {
   check(ID.escHtml('<script>"x"</script>') === "&lt;script&gt;&quot;x&quot;&lt;/script&gt;", "HTML escaping");
   check(ID.buildBookmarkletCode(sampleRec[0]).startsWith("javascript:"), "Bookmarklet prefix");
 
+  // 美国免税州列表严格限定为 AK/DE/MT/NH/OR（不含 PR/GU/VI/AS/MP）
+  const freeCodes = Object.keys(NAMES.US_STATES).filter((c) => NAMES.US_STATES[c].free).sort();
+  check(freeCodes.join(",") === "AK,DE,MT,NH,OR", `US tax-free states mismatch: ${freeCodes.join(",")}`);
+
   // 新增 P2：综合校验器（IBAN / 证件号 / 邮编）
   const goodIban = CC.makeIban("DE", rng);
   check(ID.validateAnyId(goodIban, "auto", "DE").valid === true, `validateIban good ${goodIban}`);

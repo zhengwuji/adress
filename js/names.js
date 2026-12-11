@@ -343,9 +343,9 @@
     VT: { name: "Vermont", free: false }, VA: { name: "Virginia", free: false },
     WA: { name: "Washington", free: false }, WV: { name: "West Virginia", free: false },
     WI: { name: "Wisconsin", free: false }, WY: { name: "Wyoming", free: false },
-    PR: { name: "Puerto Rico", free: true }, GU: { name: "Guam", free: true },
-    VI: { name: "U.S. Virgin Islands", free: true }, AS: { name: "American Samoa", free: true },
-    MP: { name: "Northern Mariana Islands", free: true }
+    PR: { name: "Puerto Rico", free: false }, GU: { name: "Guam", free: false },
+    VI: { name: "U.S. Virgin Islands", free: false }, AS: { name: "American Samoa", free: false },
+    MP: { name: "Northern Mariana Islands", free: false }
   };
 
   /* ================= 国家元数据 =================

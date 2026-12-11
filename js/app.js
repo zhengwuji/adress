@@ -97,7 +97,7 @@
       "map.cfgAmap": "⚙ 配置高德 Key", "map.openGmaps": "在 Google Maps 中查看 ↗", "map.openAmap": "在高德地图查看 ↗",
       "q.copyAll": "复制全部", "q.copyCompact": "复制精简 8 项", "q.random": "随机生成 (Space)", "q.taxFree": "随机免税地址",
       "q.fav": "收藏此地址", "q.batch": "批量生成与导出", "q.export": "JSON", "q.exportCsv": "CSV", "q.snippets": "代码", "q.regen": "重新生成",
-      "q.taxFreeTip": "一键切换至美国免税州（AK/DE/MT/NH/OR）",
+      "q.taxFreeTip": "当前国家不支持免税地址（仅美国支持 AK/DE/MT/NH/OR）",
       "flt.state": "选择州", "flt.city": "选择城市", "flt.anyState": "-- 搜索或选择州/省 --", "flt.anyCity": "-- 搜索或选择城市 --",
       "flt.house": "仅生成包含门牌号的地址", "flt.houseHint": "启用后生成街道地址中包含数字的地址（如：123 Main St）",
       "flt.osm": "使用 OpenStreetMap 真实街道名", "flt.osmHint": "启用后联网查询所选城市的真实街道名（如谷歌地图所示），失败时自动回退内置街道库",
@@ -203,7 +203,7 @@
       "map.cfgAmap": "⚙ AMap Key", "map.openGmaps": "Open in Google Maps ↗", "map.openAmap": "Open in AMap ↗",
       "q.copyAll": "Copy All", "q.copyCompact": "Copy Top 8", "q.random": "Random Generate (Space)", "q.taxFree": "Random Tax-Free Address",
       "q.fav": "Bookmark", "q.batch": "Batch Generator", "q.export": "JSON", "q.exportCsv": "CSV", "q.snippets": "Code", "q.regen": "Regenerate",
-      "q.taxFreeTip": "Switch to US Tax-Free states (AK/DE/MT/NH/OR)",
+      "q.taxFreeTip": "Tax-free states not supported for this country (US only: AK/DE/MT/NH/OR)",
       "flt.state": "Select State", "flt.city": "Select City", "flt.anyState": "-- Search or Select Region --", "flt.anyCity": "-- Search or Select City --",
       "flt.house": "Only addresses with house numbers", "flt.houseHint": "Generate street addresses containing a number (e.g. 123 Main St)",
       "flt.osm": "Use OpenStreetMap real street names", "flt.osmHint": "Fetch real street names of the selected city online; falls back to the built-in pool on failure",
@@ -1198,8 +1198,9 @@
     $("lblStateFull").textContent = (lang === "zh" ? lb + "全名：" : "Full " + lb + ":");
     $("lblRegionFilter").textContent = (lang === "zh" ? "选择" : "Select ") + lb;
     $("heroCountry").textContent = `${countryName(currentCountry)} ${flagOf(currentCountry)}`;
-    $("btnTaxFree").disabled = false;
-    $("btnTaxFree").title = t("q.taxFreeTip");
+    const supportsTaxFree = currentCountry === "US";
+    $("btnTaxFree").disabled = !supportsTaxFree;
+    $("btnTaxFree").title = supportsTaxFree ? "" : t("q.taxFreeTip");
     renderHotCities();
   }
 
@@ -2535,10 +2536,8 @@
   function bind() {
     $("btnGen").addEventListener("click", () => generate());
     $("btnRegen").addEventListener("click", () => generate());
-    $("btnTaxFree").addEventListener("click", async () => {
-      if (currentCountry !== "US") {
-        await setCountry("US");
-      }
+    $("btnTaxFree").addEventListener("click", () => {
+      if (currentCountry !== "US") return;
       generate({ taxFree: true });
     });
     document.querySelectorAll("#taxQuickBar [data-tax-preset]").forEach((btn) => {

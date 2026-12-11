@@ -1,4 +1,4 @@
-const CACHE_VER = "addr-6bc1d85a43";
+const CACHE_VER = "addr-87915dd24f";
 const CORE_ASSETS = [
   "./",
   "./index.html",
