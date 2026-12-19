@@ -4,24 +4,42 @@
 <meta charset="UTF-8">
 <title>真实地址一键填表助手</title>
 <style>
-  body { margin: 0; padding: 14px; width: 320px; font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
-  h1 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  body { margin: 0; padding: 14px; width: 348px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; }
+  h1 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .shortcut { font-size: 11px; color: #64748b; font-weight: 400; white-space: nowrap; }
   .row { display: flex; gap: 6px; margin-bottom: 8px; }
-  select, button, textarea { font: inherit; border-radius: 8px; }
-  select { flex: 1; padding: 6px 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; }
-  button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; width: 100%; padding: 9px; font-size: 13.5px; }
-  button.primary:hover { background: #1d4ed8; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.65; margin-bottom: 10px; }
+  select, button, textarea, input[type="url"] { font: inherit; border-radius: 8px; }
+  select { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; }
+  button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+  button:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; width: 100%; padding: 10px; font-size: 13.5px; margin-bottom: 6px; }
+  button.primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+  button.secondary { width: 100%; background: #fff; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.65; margin-bottom: 10px; word-break: break-word; }
   .card b { color: #475569; }
-  textarea { width: 100%; box-sizing: border-box; height: 56px; padding: 6px; border: 1px solid #cbd5e1; font-size: 11px; resize: none; margin-bottom: 6px; }
-  .status { font-size: 12px; color: #2563eb; min-height: 18px; margin-top: 6px; }
+  .section-title { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: .02em; margin: 8px 0 5px; }
+  .copy-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 9px; }
+  .copy-grid button { padding: 6px 2px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .copy-grid button.copied { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .history-row { align-items: center; }
+  .history-row label { font-size: 11.5px; color: #475569; white-space: nowrap; }
+  details { background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; margin-top: 8px; font-size: 12px; }
+  summary { cursor: pointer; color: #475569; font-weight: 600; user-select: none; }
+  details[open] summary { margin-bottom: 8px; }
+  textarea { width: 100%; box-sizing: border-box; height: 56px; padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 11px; resize: vertical; margin-bottom: 6px; }
+  input[type="url"] { width: 100%; box-sizing: border-box; padding: 7px 8px; border: 1px solid #cbd5e1; font-size: 11.5px; margin-bottom: 6px; }
+  .hint { font-size: 11px; line-height: 1.5; color: #64748b; margin: 0 0 7px; }
+  .status { font-size: 12px; color: #2563eb; min-height: 18px; margin-top: 8px; line-height: 1.45; }
+  .status.error { color: #b91c1c; }
+  .status.success { color: #15803d; }
 </style>
 </head>
 <body>
-  <h1>⚡ 真实地址一键填表 <span style="font-size:11px;color:#64748b">Alt+Shift+F</span></h1>
+  <h1>⚡ 真实地址一键填表 <span class="shortcut">Alt+Shift+F</span></h1>
+
   <div class="row">
-    <select id="selCc">
+    <select id="selCc" aria-label="选择国家">
       <option value="US">🇺🇸 美国 (US)</option>
       <option value="US_FREE">🇺🇸 美国免税州</option>
       <option value="JP">🇯🇵 日本 (JP)</option>
@@ -34,14 +52,51 @@
     </select>
     <button id="btnFetch" type="button">刷新地址</button>
   </div>
+
   <div class="card" id="preview">正在加载当前缓存身份…</div>
-  <button id="btnFill" class="primary" type="button">⚡ 一键填入当前网页表单</button>
-  <details style="margin-top:10px">
-    <summary style="font-size:12px;color:#475569;cursor:pointer">从网页导入 JSON 身份</summary>
+
+  <button id="btnGenerateFill" class="primary" type="button">⚡ 生成并填入当前网页表单</button>
+  <button id="btnFill" class="secondary" type="button">填入当前缓存身份</button>
+
+  <div class="section-title">单字段快捷复制</div>
+  <div class="copy-grid" id="copyGrid">
+    <button type="button" data-copy="fullName">姓名</button>
+    <button type="button" data-copy="street">街道</button>
+    <button type="button" data-copy="city">城市</button>
+    <button type="button" data-copy="state">州省</button>
+    <button type="button" data-copy="zip">邮编</button>
+    <button type="button" data-copy="phone">电话</button>
+    <button type="button" data-copy="email">邮箱</button>
+    <button type="button" data-copy="cardNumber">卡号</button>
+  </div>
+
+  <div class="row history-row">
+    <label for="selHistory">最近缓存</label>
+    <select id="selHistory" aria-label="最近缓存身份">
+      <option value="">暂无历史记录</option>
+    </select>
+  </div>
+
+  <details id="apiSettings">
+    <summary>⚙ API 设置</summary>
+    <p class="hint">可填写本地服务（如 http://127.0.0.1:8790/api/generate）或自定义生成接口。保存自定义域名时会申请该域名的访问权限。</p>
+    <input id="apiBaseInput" type="url" spellcheck="false" autocomplete="off" placeholder="https://adress-1kx.pages.dev/api/generate" aria-label="API 地址">
+    <div class="row" style="margin-bottom:0">
+      <button id="btnSaveApi" type="button" style="flex:1">保存并授权</button>
+      <button id="btnProbeApi" type="button" style="flex:1">探测连通性</button>
+      <button id="btnResetApi" type="button" title="恢复默认 API">默认</button>
+    </div>
+  </details>
+
+  <details>
+    <summary>从网页导入 JSON 身份</summary>
     <textarea id="jsonIn" placeholder="粘贴网页「复制当前身份 JSON」内容"></textarea>
     <button id="btnImport" type="button" style="width:100%">保存导入的身份</button>
   </details>
+
   <div class="status" id="status"></div>
+
+  <script src="shared.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

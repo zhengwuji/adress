@@ -152,6 +152,77 @@
     return num;
   }
 
+  /* 按自定义 BIN 推断卡组织（探测号段规则） */
+  function brandForBin(binPrefix) {
+    const bin = String(binPrefix || "").replace(/\D/g, "");
+    if (bin.length < 6 || bin.length > 8) return "Unknown";
+    const pad = "0000000000000000000000000";
+    for (const L of [16, 15, 14, 19, 13]) {
+      const probe = (bin + pad).slice(0, L);
+      const b = detectBrand(probe);
+      if (b !== "Unknown") return b;
+    }
+    return "Unknown";
+  }
+
+  /* 自定义 6–8 位 BIN 前缀：补随机位 + Luhn 校验位，自动匹配卡组织长度 */
+  function makeNumberFromBin(binPrefix, rng, targetLen) {
+    const r = typeof rng === "function" ? rng : Math.random;
+    const bin = String(binPrefix || "").replace(/\D/g, "");
+    if (bin.length < 6 || bin.length > 8) throw new Error("BIN prefix must be 6-8 digits");
+    const brand = brandForBin(bin);
+    let len = targetLen ? parseInt(targetLen, 10) : 0;
+    if (!len) {
+      if (brand !== "Unknown") {
+        const ruleLen = RULES[brand].len;
+        len = typeof ruleLen === "function" ? ruleLen(r) : ruleLen;
+      } else {
+        len = 16;
+      }
+    }
+    if (!Number.isFinite(len) || len < 12 || len > 19) throw new Error("targetLen must be 12-19");
+    if (len <= bin.length) throw new Error("targetLen must be greater than BIN length");
+    let num = bin;
+    while (num.length < len - 1) num += String(ri(r, 0, 9));
+    for (let d = 0; d <= 9; d++) {
+      if (luhnValid(num + d)) { num += String(d); break; }
+    }
+    if (num.length !== len) throw new Error("Generated card number does not match the required length");
+    return num;
+  }
+
+  const BIN_HOLDER_POOL = ["ALEX CARTER", "JORDAN LEE", "TAYLOR MORGAN", "CASEY RIVERA", "MORGAN BLAKE", "RILEY QUINN", "JAMIE PARKER", "AUBREY HAYES"];
+
+  /* 按自定义 BIN 批量生成测试卡（卡组织自动识别 + 分组 + 有效期 + CVV） */
+  function generateCardsByBin(binPrefix, count, rng, holderName) {
+    const r = typeof rng === "function" ? rng : Math.random;
+    const bin = String(binPrefix || "").replace(/\D/g, "");
+    if (bin.length < 6 || bin.length > 8) throw new Error("BIN prefix must be 6-8 digits");
+    let n = parseInt(count, 10);
+    if (!Number.isFinite(n) || n < 1) n = 1;
+    if (n > 50) n = 50;
+    const cards = [];
+    const now = new Date();
+    for (let i = 0; i < n; i++) {
+      const raw = makeNumberFromBin(bin, r, undefined);
+      const brand = detectBrand(raw);
+      const holder = (holderName && String(holderName).trim()) ? String(holderName).trim().toUpperCase() : pick(r, BIN_HOLDER_POOL);
+      cards.push({
+        bin,
+        number: raw,
+        formatted: groupNumber(raw, brand === "Unknown" ? "" : brand),
+        brand,
+        brandName: DISPLAY[brand] || brand,
+        cardType: DISPLAY[brand] || brand,
+        length: raw.length,
+        holderName: holder,
+        expiry: makeExpiry(r, now),
+        cvv: makeCvv(brand, r)
+      });
+    }
+    return cards;
+  }
+
   /* 有效期：1-12 月 / 明年起 1-5 年，MM/YY */
   function makeExpiry(rng, now) {
     const base = now || new Date();
@@ -386,7 +457,7 @@
     mulberry32, hashSeed, ri, pick, digits,
     luhnValid, luhnComplete,
     RULES, DISPLAY, GROUPS, groupNumber,
-    makeNumber, makeExpiry, makeCvv,
+    makeNumber, brandForBin, makeNumberFromBin, generateCardsByBin, makeExpiry, makeCvv,
     COUNTRY_BRANDS, countryBrands,
     VAL_RULES, detectBrand, validate,
     IBAN_SPECS, ibanCheckDigits, makeIban, makeAba,

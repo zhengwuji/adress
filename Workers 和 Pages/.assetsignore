@@ -1,3 +1,4 @@
 wrangler.toml
 README.md
 .assetsignore
+js/countries_data.js

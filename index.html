@@ -18,7 +18,7 @@
   } catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="css/style.css?v=8b8e6f9d">
+<link rel="stylesheet" href="css/style.css?v=74c7ddc7">
 </head>
 <body>
 
@@ -433,11 +433,15 @@
             <button class="btn ghost flex-1" id="btnExportCsv"><svg><use href="#i-download"/></svg><span data-i18n="q.exportCsv">CSV</span></button>
             <button class="btn ghost flex-1" id="btnCodeSnippets"><svg><use href="#i-terminal"/></svg><span data-i18n="q.snippets">代码</span></button>
           </div>
+          <button class="btn ghost" id="btnVcard"><svg><use href="#i-download"/></svg><span data-i18n="card.vcard">下载 vCard (.vcf)</span></button>
           <!-- Seed 种子复现与分享栏 -->
           <div class="seed-box">
             <div class="seed-head">
               <span data-i18n="seed.title">Seed 可复现种子</span>
-              <button type="button" class="hlink asbtn" id="btnShareLink" data-i18n="seed.share">复制分享链接</button>
+              <span class="seed-head-actions">
+                <button type="button" class="hlink asbtn" id="btnQr" data-i18n="seed.qr">二维码</button>
+                <button type="button" class="hlink asbtn" id="btnShareLink" data-i18n="seed.share">复制分享链接</button>
+              </span>
             </div>
             <div class="seed-row">
               <input type="text" id="seedInput" class="seed-input mono" data-i18n-placeholder="seed.placeholder" placeholder="输入 Seed 复现相同身份" autocomplete="off" spellcheck="false">
@@ -450,6 +454,16 @@
       <!-- 筛选选项（可搜索 Combobox） -->
       <section class="card" id="cardFilter">
         <h2><span class="cicon blue"><svg><use href="#i-filter"/></svg></span><span data-i18n="card.filter">筛选选项</span></h2>
+        <!-- 场景化预设模板 -->
+        <div class="preset-box">
+          <div class="preset-head">
+            <span data-i18n="preset.title">场景化预设</span>
+            <span class="preset-custom-actions">
+              <button type="button" class="mini-action" id="btnPresetSave" data-i18n="preset.save">保存当前配置为预设</button>
+            </span>
+          </div>
+          <div class="preset-bar" id="presetBar"></div>
+        </div>
         <div class="filters">
           <label class="flb" for="comboStateInput" id="lblRegionFilter">选择州</label>
           <div class="combobox-wrap" id="comboStateWrap">
@@ -473,33 +487,35 @@
 
           <label class="flb" for="customEmailDomain" data-i18n="flt.emailDomain">自定义邮箱域名（可选）</label>
           <input type="text" id="customEmailDomain" class="flt-text-input" data-i18n-placeholder="flt.emailDomainPh" placeholder="如 yourdomain.com（留空随机）" autocomplete="off" spellcheck="false">
+          <label class="flb" for="customEmailAlias" data-i18n="flt.emailAlias">邮箱 +alias 子地址标签（可选）</label>
+          <input type="text" id="customEmailAlias" class="flt-text-input" data-i18n-placeholder="flt.emailAliasPh" placeholder="如 us01（Gmail 生成 name+us01@gmail.com）" autocomplete="off" spellcheck="false">
 
           <label class="chk">
             <input type="checkbox" id="chkHouse" checked>
             <span><b data-i18n="flt.house">仅生成包含门牌号的地址</b><i data-i18n="flt.houseHint">启用后生成街道地址中包含数字的地址（如：123 Main St）</i></span>
           </label>
-          <label class="flb" for="customEmailDomain" data-i18n="flt.emailDomain">自定义邮箱域名（可选）</label>
-          <input type="text" id="customEmailDomain" class="flt-text-input" data-i18n-placeholder="flt.emailDomainPh" placeholder="如 yourdomain.com（留空随机）" autocomplete="off" spellcheck="false">
 
           <label class="chk">
             <input type="checkbox" id="chkOsm" checked>
             <span><b data-i18n="flt.osm">使用 OpenStreetMap 真实街道名</b><i data-i18n="flt.osmHint">启用后联网查询所选城市的真实街道名（如谷歌地图所示），失败时自动回退内置街道库</i></span>
           </label>
-          <label class="flb" for="customEmailDomain" data-i18n="flt.emailDomain">自定义邮箱域名（可选）</label>
-          <input type="text" id="customEmailDomain" class="flt-text-input" data-i18n-placeholder="flt.emailDomainPh" placeholder="如 yourdomain.com（留空随机）" autocomplete="off" spellcheck="false">
 
           <label class="chk">
             <input type="checkbox" id="chkUnit" checked>
             <span><b data-i18n="flt.unit">美国地址附加公寓/单元号</b><i data-i18n="flt.unitHint">启用后部分美国地址追加 Apt/Suite/Unit 单元号，更贴近真实账单地址</i></span>
           </label>
-          <label class="flb" for="customEmailDomain" data-i18n="flt.emailDomain">自定义邮箱域名（可选）</label>
-          <input type="text" id="customEmailDomain" class="flt-text-input" data-i18n-placeholder="flt.emailDomainPh" placeholder="如 yourdomain.com（留空随机）" autocomplete="off" spellcheck="false">
 
           <label class="chk">
             <input type="checkbox" id="chkZip4">
             <span><b data-i18n="flt.zip4">美国邮编使用 9 位 ZIP+4</b><i data-i18n="flt.zip4Hint">默认输出标准 5 位邮编（兼容性最高），勾选后输出 ZIP+4 格式</i></span>
           </label>
           <button class="btn solid full" id="btnRegen"><svg><use href="#i-refresh"/></svg><span data-i18n="q.regen">重新生成</span></button>
+        </div>
+        <!-- 离线缓存 36 国 -->
+        <div class="offline-box">
+          <button type="button" class="btn soft full" id="btnCacheAll"><svg><use href="#i-download"/></svg><span data-i18n="offline.cacheAll">离线缓存 36 国数据</span></button>
+          <div class="offline-status" id="offlineStatus" data-i18n="offline.idle">未检查离线缓存</div>
+          <div class="progress" id="offlineProgress" hidden><div class="progress-bar" id="offlineProgressBar"></div></div>
         </div>
       </section>
 
@@ -523,6 +539,17 @@
       </div>
 
       <div id="cgenRandomPanel">
+        <div class="cgen-bin-box">
+          <div class="cgen-field">
+            <label class="cgen-lb" for="cgenBin" data-i18n="cgen.bin">自定义 BIN 前缀（6-8 位）</label>
+            <input type="text" id="cgenBin" class="mono" inputmode="numeric" maxlength="8" placeholder="如 453201" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="cgen-field">
+            <label class="cgen-lb" for="cgenBinQty" data-i18n="cgen.count">生成数量：</label>
+            <input type="number" id="cgenBinQty" min="1" max="20" value="5" inputmode="numeric">
+          </div>
+          <button class="btn solid cgen-btn" id="cgenBinBtn"><svg><use href="#i-bolt"/></svg><span data-i18n="cgen.binGenerate">按 BIN 生成</span></button>
+        </div>
         <div class="cgen-controls">
           <div class="cgen-field">
             <label class="cgen-lb" for="cgenType" data-i18n="cgen.type">卡片组织：</label>
@@ -576,6 +603,8 @@
         <div class="seg-tabs" id="valModeTabs">
           <button type="button" class="seg-tab active" data-val-mode="card" data-i18n="cval.tabCard">信用卡 (Luhn / IIN)</button>
           <button type="button" class="seg-tab" data-val-mode="id" data-i18n="cval.tabId">证件号 / IBAN / 邮编</button>
+          <button type="button" class="seg-tab" data-val-mode="postal" data-i18n="cval.tabPostal">邮编校验 (36国)</button>
+          <button type="button" class="seg-tab" data-val-mode="phone" data-i18n="cval.tabPhone">电话 E.164</button>
         </div>
       </div>
 
@@ -614,6 +643,32 @@
         <div class="cval-result" id="idvalResult"></div>
         <p class="cgen-note" data-i18n="idval.hint">纯本地算法校验：支持 ISO 7064 Mod 97-10 (IBAN)、GB 11643 (中国身份证)、Luhn、双 MOD 11 及 36 国邮编格式</p>
       </div>
+
+      <div id="postalvalPanel" hidden>
+        <div class="cval-row">
+          <select id="postalvalCountry" class="idval-select" aria-label="Country"></select>
+          <input type="text" id="postalvalInput" class="cval-input" data-i18n-placeholder="postal.placeholder" placeholder="输入邮编，例如 10001 / SW1A 1AA / K1A 0B1" autocomplete="off" spellcheck="false">
+          <button class="btn solid cgen-btn" id="postalvalBtn"><svg><use href="#i-check-circle"/></svg><span data-i18n="cval.check">校验</span></button>
+        </div>
+        <div class="idval-quick">
+          <button type="button" class="mini-action" id="btnFillPostalZip" data-i18n="postal.useZip">填入当前邮编</button>
+        </div>
+        <div class="cval-result" id="postalvalResult"></div>
+        <p class="cgen-note" data-i18n="postal.hint">覆盖全部 36 国邮编正则校验，并给出格式提示</p>
+      </div>
+
+      <div id="phonevalPanel" hidden>
+        <div class="cval-row">
+          <select id="phonevalCountry" class="idval-select" aria-label="Country"></select>
+          <input type="text" id="phonevalInput" class="cval-input" data-i18n-placeholder="phone.placeholder" placeholder="输入电话号码，例如 +1 212 555 0123 / 13800138000" autocomplete="off" spellcheck="false">
+          <button class="btn solid cgen-btn" id="phonevalBtn"><svg><use href="#i-check-circle"/></svg><span data-i18n="cval.check">校验</span></button>
+        </div>
+        <div class="idval-quick">
+          <button type="button" class="mini-action" id="btnFillPhone" data-i18n="phone.usePhone">填入当前电话</button>
+        </div>
+        <div class="cval-result" id="phonevalResult"></div>
+        <p class="cgen-note" data-i18n="phone.hint">覆盖全部 36 国电话格式校验并输出标准 E.164</p>
+      </div>
     </section>
 
   </div>
@@ -637,8 +692,10 @@
 <!-- 首屏按需核心包（仅 US + 36国索引，~251KB）；其他国家切换时按需异步拉取，file:// 自动回退全量包 -->
 <script src="js/data/core_us.js?v=9187ead9"></script>
 <script src="js/names.js?v=6fcc373d"></script>
-<script src="js/cc_core.js?v=233e78d1"></script>
-<script src="js/id_core.js?v=3aa77533"></script>
-<script src="js/app.js?v=edc98815"></script>
+<script src="js/cc_core.js?v=8dcd32c0"></script>
+<script src="js/id_core.js?v=e8178c7c"></script>
+<script src="js/gen_core.js?v=e21ffacc"></script>
+<script src="js/qr_core.js?v=98b2d4b0"></script>
+<script src="js/app.js?v=62109489"></script>
 </body>
 </html>

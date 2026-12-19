@@ -766,31 +766,323 @@
   }
 
   const POSTAL_REGEX = {
-    US: /^\d{5}(?:-\d{4})?$/, CA: /^[A-Z]\d[A-Z]\s?\d[A-Z]\d$/i,
-    GB: /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i, IE: /^[A-Z\d]{3}\s?[A-Z\d]{4}$/i,
+    US: /^\d{5}(?:-\d{4})?$/, CA: /^[A-Z]\d[A-Z](?:\s?\d[A-Z]\d)?$/i,
+    GB: /^(?:[A-Z]{1,2}\d[A-Z\d]?(?:\s?\d[A-Z]{2})?)$/i, IE: /^[A-Z]\d[A-Z\d](?:\s?[A-Z\d]{4})?$/i,
     CN: /^\d{6}$/, JP: /^\d{3}-\d{4}$/, KR: /^\d{5}$/, IN: /^\d{6}$/,
-    DE: /^\d{5}$/, FR: /^\d{5}$/, IT: /^\d{5}$/, ES: /^\d{5}$/,
-    PT: /^\d{4}-\d{3}$/, NL: /^\d{4}\s?[A-Z]{2}$/i, BE: /^\d{4}$/,
+    DE: /^\d{5}$/, FR: /^\d{5}(?:\s+CEDEX(?:\s+\d+)?)?$/i, IT: /^\d{5}$/, ES: /^\d{5}$/,
+    PT: /^\d{4}-\d{3}$/, NL: /^\d{4}(?:\s?[A-Z]{2})?$/i, BE: /^\d{4}$/,
     AT: /^\d{4}$/, CH: /^\d{4}$/, PL: /^\d{2}-\d{3}$/, SE: /^\d{3}\s?\d{2}$/,
     NO: /^\d{4}$/, DK: /^\d{4}$/, RU: /^\d{6}$/, TR: /^\d{5}$/,
     BR: /^\d{5}-\d{3}$/, MX: /^\d{5}$/, AR: /^([A-Z]\d{4}[A-Z]{3}|\d{4})$/i,
     CL: /^\d{7}$/, CO: /^\d{6}$/, AU: /^\d{4}$/, NZ: /^\d{4}$/,
     MY: /^\d{5}$/, ID: /^\d{5}$/, TH: /^\d{5}$/, PH: /^\d{4}$/,
-    ZA: /^\d{4}$/, AE: /^(\d{5}|00000)$/
+    ZA: /^\d{4}$/, AE: /^(\d{5}(?:\s\d{5})?|00000)$/
+  };
+
+  const POSTAL_EXPECTED = {
+    US: "5 位数字或 ZIP+4（12345 / 12345-6789）| 5 digits or ZIP+4 (12345 / 12345-6789)",
+    CA: "A1A 1A1（或 3 位 FSA 如 X0B）", GB: "AA9 9AA / A9A 9AA（或外码如 AB33）", IE: "A65 F4E2 / D02 X285（或路由码如 D08）",
+    CN: "6 位数字 | 6 digits", JP: "123-4567", KR: "5 位数字 | 5 digits",
+    IN: "6 位数字 | 6 digits", DE: "5 位数字 | 5 digits", FR: "5 位数字 | 5 digits",
+    IT: "5 位数字 | 5 digits", ES: "5 位数字 | 5 digits", PT: "1234-567",
+    NL: "1234 AB 或 4 位数字（如 7741）", BE: "4 位数字 | 4 digits", AT: "4 位数字 | 4 digits", CH: "4 位数字 | 4 digits",
+    PL: "12-345", SE: "123 45", NO: "4 位数字 | 4 digits", DK: "4 位数字 | 4 digits",
+    RU: "6 位数字 | 6 digits", TR: "5 位数字 | 5 digits", BR: "12345-678",
+    MX: "5 位数字 | 5 digits", AR: "A1234BCD 或 1234 | A1234BCD or 1234", CL: "7 位数字 | 7 digits",
+    CO: "6 位数字 | 6 digits", AU: "4 位数字 | 4 digits", NZ: "4 位数字 | 4 digits",
+    MY: "5 位数字 | 5 digits", ID: "5 位数字 | 5 digits", TH: "5 位数字 | 5 digits",
+    PH: "4 位数字 | 4 digits", ZA: "4 位数字 | 4 digits", AE: "5 位数字（或 5 位 + 5 位）| 5 digits (or 5 + 5)"
   };
 
   function validatePostalCode(raw, cc) {
     const s = String(raw || "").trim();
     const code = (cc || "US").toUpperCase();
     const rx = POSTAL_REGEX[code];
-    if (!rx) return { valid: false, kind: "postal", labelZh: `${code} 邮编`, labelEn: `${code} Postal`, detailZh: "暂不支持该国家邮编规则", detailEn: "Unsupported country code", normalized: s };
+    if (!rx) {
+      return {
+        valid: false, kind: "postal", labelZh: `${code} 邮编`, labelEn: `${code} Postal`, expected: "",
+        detailZh: "暂不支持该国家邮编规则", detailEn: "Unsupported country code",
+        messageZh: `暂不支持 ${code} 的邮编校验`, messageEn: `Postal validation is not supported for ${code}`,
+        normalized: s
+      };
+    }
     const ok = rx.test(s);
+    const expected = POSTAL_EXPECTED[code] || "";
     return {
       valid: ok, kind: "postal", labelZh: `${code} 邮编格式`, labelEn: `${code} Postal Code`,
-      detailZh: ok ? `符合 ${code} 官方邮编格式` : `不符合 ${code} 邮编格式规范`,
-      detailEn: ok ? `Matches ${code} postal format` : `Does not match ${code} postal pattern`,
+      expected,
+      detailZh: ok ? `符合 ${code} 官方邮编格式` : `不符合 ${code} 邮编格式规范（示例：${String(expected).split("|")[0].trim()}）`,
+      detailEn: ok ? `Matches ${code} postal format` : `Does not match ${code} postal pattern (expected: ${expected})`,
+      messageZh: ok ? `✓ ${code} 邮编格式有效` : `✗ 不符合 ${code} 邮编格式，应为：${expected}`,
+      messageEn: ok ? `✓ Valid ${code} postal code` : `✗ Invalid ${code} postal code; expected: ${expected}`,
       normalized: s.toUpperCase()
     };
+  }
+
+  /* ================= 7.5 电话 / E.164 校验（覆盖 36 国） ================= */
+  const PHONE_RULES = {};
+  function defPhoneRule(cc, min, max, re, expectedZh, expectedEn) {
+    PHONE_RULES[cc] = {
+      min, max, re: re || null,
+      expectedZh: expectedZh || `${min}–${max} 位本地号码（可带区号）`,
+      expectedEn: expectedEn || `${min}–${max} digit national number (area code allowed)`
+    };
+  }
+  defPhoneRule("US", 10, 10, /^[2-9]\d{2}[2-9]\d{6}$/, "10 位号码，区号与局号首位 2–9（如 2125551234）", "10 digits, area/exchange first digit 2-9 (e.g. 2125551234)");
+  defPhoneRule("CA", 10, 10, /^[2-9]\d{2}[2-9]\d{6}$/, "10 位号码，区号与局号首位 2–9（如 4165551234）", "10 digits, area/exchange first digit 2-9 (e.g. 4165551234)");
+  defPhoneRule("MX", 10, 11, null, "10–11 位本地号码（可含区号）", "10-11 digit national number (area code allowed)");
+  defPhoneRule("BR", 10, 11, null, "10–11 位本地号码（手机 11 位、固话 10 位）", "10-11 digits (11 for mobile, 10 for landline)");
+  defPhoneRule("AR", 10, 11, null, "10–11 位本地号码（可含区号）", "10-11 digit national number (area code allowed)");
+  defPhoneRule("CL", 9, 10, null, "9–10 位本地号码（手机 9 位）", "9-10 digits (9 for mobile)");
+  defPhoneRule("CO", 8, 11, null, "8–11 位本地号码（固定电话 8 位）", "8-11 digits (8 for landline)");
+  defPhoneRule("GB", 9, 12, null, "9–12 位本地号码（手机通常 10 位）", "9-12 digits (mobile typically 10)");
+  defPhoneRule("IE", 7, 9, null, "7–9 位本地号码（手机 9 位）", "7-9 digits (mobile 9)");
+  defPhoneRule("FR", 9, 9, null, "9 位本地号码（0X XX XX XX XX）", "9 digits (0X XX XX XX XX)");
+  defPhoneRule("BE", 7, 9, null, "7–9 位本地号码（手机 9 位）", "7-9 digits (mobile 9)");
+  defPhoneRule("NL", 9, 9, null, "9 位本地号码（06 XXXX XXXX）", "9 digits (06 XXXX XXXX)");
+  defPhoneRule("DE", 8, 11, null, "8–11 位本地号码（手机 11 位）", "8-11 digits (mobile 11)");
+  defPhoneRule("AT", 8, 11, null, "8–11 位本地号码（手机 11 位）", "8-11 digits (mobile 11)");
+  defPhoneRule("CH", 9, 9, null, "9 位本地号码（07X XXX XX XX）", "9 digits (07X XXX XX XX)");
+  defPhoneRule("IT", 8, 10, null, "8–10 位本地号码（保留前导 0）", "8-10 digits (keep leading 0)");
+  defPhoneRule("ES", 9, 9, null, "9 位本地号码（6/7/9 开头）", "9 digits (starting 6/7/9)");
+  defPhoneRule("PT", 8, 9, null, "8–9 位本地号码（手机 9 位）", "8-9 digits (mobile 9)");
+  defPhoneRule("PL", 9, 9, null, "9 位本地号码", "9 digits");
+  defPhoneRule("SE", 8, 10, null, "8–10 位本地号码（手机 10 位）", "8-10 digits (mobile 10)");
+  defPhoneRule("NO", 8, 8, null, "8 位本地号码", "8 digits");
+  defPhoneRule("DK", 9, 9, null, "9 位本地号码", "9 digits");
+  defPhoneRule("RU", 10, 10, null, "10 位本地号码（可带 +7）", "10 digits (may include +7)");
+  defPhoneRule("TR", 10, 10, null, "10 位本地号码（05XX XXX XX XX）", "10 digits (05XX XXX XX XX)");
+  defPhoneRule("CN", 10, 12, null, "10–12 位本地号码（含区号或 11 位手机）", "10-12 digits (area code or 11-digit mobile)");
+  defPhoneRule("JP", 9, 10, null, "9–10 位本地号码（090-XXXX-XXXX）", "9-10 digits (090-XXXX-XXXX)");
+  defPhoneRule("KR", 8, 10, null, "8–10 位本地号码（010-XXXX-XXXX）", "8-10 digits (010-XXXX-XXXX)");
+  defPhoneRule("MY", 8, 9, null, "8–9 位本地号码（01X-XXX XXXX）", "8-9 digits (01X-XXX XXXX)");
+  defPhoneRule("ID", 9, 11, null, "9–11 位本地号码（08XX-XXXX-XXXX）", "9-11 digits (08XX-XXXX-XXXX)");
+  defPhoneRule("TH", 10, 10, null, "10 位本地号码（08X-XXX-XXXX）", "10 digits (08X-XXX-XXXX)");
+  defPhoneRule("PH", 8, 10, null, "8–10 位本地号码（09XX XXX XXXX）", "8-10 digits (09XX XXX XXXX)");
+  defPhoneRule("IN", 10, 10, null, "10 位本地号码（手机 6–9 开头）", "10 digits (mobile starts 6-9)");
+  defPhoneRule("AE", 8, 9, null, "8–9 位本地号码（可带 +971）", "8-9 digits (may include +971)");
+  defPhoneRule("ZA", 10, 10, null, "10 位本地号码（0XX XXX XXXX）", "10 digits (0XX XXX XXXX)");
+  defPhoneRule("NZ", 8, 9, null, "8–9 位本地号码（02X XXX XXXX）", "8-9 digits (02X XXX XXXX)");
+  defPhoneRule("AU", 9, 9, null, "9 位本地号码（04XX XXX XXX）", "9 digits (04XX XXX XXX)");
+
+  function validatePhoneNumber(phone, cc) {
+    const code = String(cc || "US").toUpperCase();
+    const rule = PHONE_RULES[code];
+    const raw = String(phone === undefined || phone === null ? "" : phone).trim();
+    const allDigits = raw.replace(/\D/g, "");
+    const dial = DIAL_CODES[code] || "";
+    const expected = rule ? rule.expectedZh : "";
+    if (!rule) {
+      return { valid: false, e164: "", digits: allDigits, expected: "", messageZh: `暂不支持 ${code} 的电话格式校验`, messageEn: `Phone validation is not supported for ${code}` };
+    }
+    if (!raw || !allDigits) {
+      return { valid: false, e164: "", digits: "", expected, messageZh: "请输入电话号码", messageEn: "Enter a phone number" };
+    }
+    let national;
+    let intlDigits = null;
+    if (raw.startsWith("+")) {
+      if (!allDigits.startsWith(dial)) {
+        return { valid: false, e164: "", digits: allDigits, expected, messageZh: `国际号码需以 +${dial} 开头`, messageEn: `International number must start with +${dial}` };
+      }
+      intlDigits = allDigits;
+      national = allDigits.slice(dial.length);
+    } else if (allDigits.startsWith("00") && allDigits.length > dial.length + 3) {
+      intlDigits = allDigits.replace(/^00/, "");
+      if (!intlDigits.startsWith(dial)) {
+        return { valid: false, e164: "", digits: allDigits, expected, messageZh: `国际号码需以 ${dial} 开头`, messageEn: `International number must start with ${dial}` };
+      }
+      national = intlDigits.slice(dial.length);
+    } else {
+      national = allDigits;
+      if (code !== "IT") national = national.replace(/^0+/, "");
+      if ((code === "US" || code === "CA") && national.length === 11 && national.startsWith("1")) national = national.slice(1);
+    }
+    const e164 = "+" + dial + national;
+    if (!national) {
+      return { valid: false, e164: "", digits: "", expected, messageZh: `缺少 ${code} 本地号码`, messageEn: `Missing ${code} national number` };
+    }
+    const lenOk = national.length >= rule.min && national.length <= rule.max;
+    const reOk = !rule.re || rule.re.test(national);
+    const totalDigits = e164.replace(/\D/g, "").length;
+    const valid = lenOk && reOk && totalDigits >= 7 && totalDigits <= 15;
+    if (!valid) {
+      return {
+        valid: false, e164: "", digits: national, expected,
+        messageZh: `✗ 不符合 ${code} 电话格式，应为：${rule.expectedZh}`,
+        messageEn: `✗ Invalid ${code} phone number; expected: ${rule.expectedEn}`
+      };
+    }
+    return {
+      valid: true, e164, digits: national, expected,
+      messageZh: `✓ ${code} 电话格式有效（E.164：${e164}）`,
+      messageEn: `✓ Valid ${code} phone number (E.164: ${e164})`
+    };
+  }
+
+  /* ================= 7.6 vCard 3.0 / Playwright & Cypress 夹具导出 ================= */
+  function vcardEsc(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/\r/g, "")
+      .replace(/;/g, "\\;").replace(/,/g, "\\,");
+  }
+
+  function vcardFold(line) {
+    const s = String(line);
+    if (s.length <= 75) return s;
+    const parts = [];
+    let pos = 0;
+    parts.push(s.slice(0, 73));
+    pos = 73;
+    while (pos < s.length) {
+      parts.push(" " + s.slice(pos, pos + 72));
+      pos += 72;
+    }
+    return parts.join("\r\n");
+  }
+
+  /* 标准 vCard 3.0（.vcf）：FN/N/ADR/TEL/EMAIL/ORG/NOTE */
+  function utf8ByteLength(s) {
+    try {
+      if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(String(s)).length;
+    } catch (e) { /* ignore */ }
+    return unescape(encodeURIComponent(String(s))).length;
+  }
+
+  function toVCard(record, opts) {
+    const r = record || {};
+    const b = r.billing || {};
+    const full = r.fullName || [b.firstName, b.lastName].filter(Boolean).join(" ") || "Unknown";
+    let first = b.firstName || "";
+    let last = b.lastName || "";
+    if (!first && !last) {
+      const parts = String(full).trim().split(/\s+/);
+      last = parts.length > 1 ? parts.pop() : "";
+      first = parts.join(" ");
+    }
+    const pv = r.phoneVariants || {};
+    const tel = pv.e164 || (/^\+/.test(String(r.phone || "")) ? r.phone : (r.phone ? String(r.phone).replace(/[^\d+]/g, "") : ""));
+    const country = r.country || b.countryEn || r.countryCode || "";
+    const street = r.street || b.street || "";
+    const city = r.city || b.city || "";
+    const region = r.stateFull || b.region || r.state || "";
+    const zip = r.zip || b.zip || "";
+    const compact = !!(opts && opts.compact);
+    const maxBytes = compact ? Math.max(120, Number(opts && opts.maxBytes) || 271) : 0;
+    if (compact) {
+      // 紧凑模式：用于二维码（QR v10-L 最多 271 字节），只保留核心联系字段并在预算内逐步加入可选行
+      const stateShort = (r.state && String(r.state).length <= 3) ? String(r.state) : (r.stateCode || b.state || "");
+      const ccShort = r.countryCode || "";
+      const buildLines = (withAdr, withOrg) => {
+        const out = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          "FN:" + vcardEsc(full),
+          "N:" + vcardEsc(last) + ";" + vcardEsc(first) + ";;;"
+        ];
+        if (withOrg && r.company) out.push("ORG:" + vcardEsc(r.company));
+        if (tel) out.push("TEL;TYPE=CELL:" + vcardEsc(tel));
+        if (r.email) out.push("EMAIL;TYPE=INTERNET:" + vcardEsc(r.email));
+        if (withAdr) out.push("ADR;TYPE=HOME,POSTAL:;;" + vcardEsc(street) + ";" + vcardEsc(city) + ";" + vcardEsc(stateShort) + ";" + vcardEsc(zip) + ";" + vcardEsc(ccShort || country));
+        out.push("END:VCARD");
+        return out;
+      };
+      const render = (lines) => lines.map(vcardFold).join("\r\n") + "\r\n";
+      // 先尝试完整紧凑版（含 ADR + ORG），超预算时依次去掉 ORG、ADR
+      for (const combo of [[true, true], [true, false], [false, false]]) {
+        const text = render(buildLines(combo[0], combo[1]));
+        if (utf8ByteLength(text) <= maxBytes || combo[0] === false) return text;
+      }
+      return render(buildLines(false, false));
+    }
+    const noteParts = [];
+    if (r.seed) noteParts.push(`Seed: ${r.seed}`);
+    if (r.countryCode) noteParts.push(`Country: ${r.countryCode}`);
+    if (r.nationalIdLabelEn && r.nationalId) noteParts.push(`${r.nationalIdLabelEn}: ${r.nationalId}`);
+    if (r.dob) noteParts.push(`DOB: ${r.dob}`);
+    noteParts.push("Fictional test data only");
+    const lines = [
+      "BEGIN:VCARD",
+      "VERSION:3.0",
+      "FN:" + vcardEsc(full),
+      "N:" + vcardEsc(last) + ";" + vcardEsc(first) + ";;" + vcardEsc(r.title || "") + ";",
+      r.company ? "ORG:" + vcardEsc(r.company) + (r.department ? ";" + vcardEsc(r.department) : "") : null,
+      tel ? "TEL;TYPE=CELL,VOICE:" + vcardEsc(tel) : null,
+      r.email ? "EMAIL;TYPE=INTERNET:" + vcardEsc(r.email) : null,
+      "ADR;TYPE=HOME,POSTAL:;;" + vcardEsc(street) + ";" + vcardEsc(city) + ";" + vcardEsc(region) + ";" + vcardEsc(zip) + ";" + vcardEsc(country),
+      "NOTE:" + vcardEsc(noteParts.join(" | ")),
+      "END:VCARD"
+    ].filter(Boolean);
+    return lines.map(vcardFold).join("\r\n") + "\r\n";
+  }
+
+  function toPlaywrightFixture(records, meta) {
+    meta = meta || {};
+    const list = Array.isArray(records) ? records : (records ? [records] : []);
+    const fixtures = list.map((r) => {
+      r = r || {};
+      const b = r.billing || {};
+      const pv = r.phoneVariants || {};
+      let first = b.firstName || "";
+      let last = b.lastName || "";
+      if (!first && !last && r.fullName) {
+        const parts = String(r.fullName).trim().split(/\s+/);
+        last = parts.length > 1 ? parts.pop() : "";
+        first = parts.join(" ");
+      }
+      return {
+        seed: r.seed || "",
+        countryCode: r.countryCode || "",
+        fullName: r.fullName || "",
+        firstName: first,
+        lastName: last,
+        gender: r.gender || "",
+        dob: r.dob || "",
+        nationalId: r.nationalId || "",
+        company: r.company || "",
+        street: r.street || b.street || "",
+        city: r.city || b.city || "",
+        state: r.state || b.state || "",
+        stateFull: r.stateFull || b.region || "",
+        zip: r.zip || b.zip || "",
+        country: r.country || b.countryEn || "",
+        phone: r.phone || pv.local || "",
+        phoneE164: pv.e164 || "",
+        email: r.email || "",
+        fullAddress: r.fullAddress || (r.variants && r.variants.native) || "",
+        cardType: r.cardType || "",
+        cardNumber: r.cardNumber || "",
+        cardExpiry: r.cardExpiry || "",
+        cardCvv: r.cardCvv || "",
+        bankAccount: r.bankAccount || "",
+        swift: r.swift || ""
+      };
+    });
+    const env = {
+      generator: "addr-generator",
+      testDataOnly: true,
+      count: fixtures.length,
+      generatedAt: meta.generatedAt || new Date().toISOString(),
+      origin: meta.origin || "",
+      title: meta.title || ""
+    };
+    const format = String(meta.format || "ts").toLowerCase();
+    if (format === "json") {
+      return JSON.stringify({ meta: env, fixtures }, null, 2);
+    }
+    const name = String(meta.name || "IDENTITY_FIXTURES").replace(/[^A-Za-z0-9_$]/g, "_") || "IDENTITY_FIXTURES";
+    const header = [
+      "// Auto-generated by Address Generator — fictional test data only.",
+      "// Usage (Playwright): import { " + name + " } from './fixtures/identities';",
+      "// Usage (Cypress):   import { " + name + " } from '../fixtures/identities';",
+      "export const FIXTURE_META = " + JSON.stringify(env, null, 2) + " as const;",
+      "export const " + name + " = " + JSON.stringify(fixtures, null, 2) + " as const;",
+      "export type IdentityFixture = (typeof " + name + ")[number];",
+      "export function fixtureBySeed(seed: string): IdentityFixture | undefined {",
+      "  return " + name + ".find((f) => f.seed === seed);",
+      "}",
+      ""
+    ];
+    return header.join("\n");
   }
 
   function validateAnyId(raw, kind, cc) {
@@ -922,7 +1214,9 @@
     splitStreetLines, buildBookmarkletCode,
     validateIban, validateCnId, validateUsSsn, validateCaSin, validateBrCpf,
     validateDeSteuerId, validateJpMyNumber, validateNlBsn, validateTrTckn,
-    validatePostalCode, validateAnyId,
+    validatePostalCode, validatePhoneNumber, validateAnyId,
+    POSTAL_REGEX, POSTAL_EXPECTED, PHONE_RULES,
+    toVCard, toPlaywrightFixture,
     generateAvatarSvg, buildDevSnippets
   };
 

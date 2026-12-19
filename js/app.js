@@ -13,6 +13,8 @@
   const LOCALES = N.LOCALES;
   const CC = window.CC_CORE;
   const ID = window.ID_CORE;
+  const GEN = window.GEN_CORE;
+  const QR = window.QR_CORE;
 
   const $ = (id) => document.getElementById(id);
   const RNG = window.__ADDR_RNG || (window.__ADDR_RNG = { rng: Math.random });
@@ -24,10 +26,7 @@
   const flagOf = (cc) => String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 
   function makeShortSeed() {
-    const chars = "abcdefghjkmnpqrstuvwxyz23456789";
-    let s = "";
-    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-    return s;
+    return GEN.makeShortSeed(Math.random);
   }
 
   /* ================= i18n 字典 ================= */
@@ -246,6 +245,126 @@
     }
   };
 
+  /* Track B 新增 i18n 键（中英双语） */
+  Object.assign(I18N.zh, {
+    "seed.qr": "二维码",
+    "preset.title": "场景化预设",
+    "preset.save": "保存当前配置为预设",
+    "preset.saved": "✓ 已保存自定义预设",
+    "preset.deleted": "已删除自定义预设",
+    "preset.applied": "✓ 已应用预设：",
+    "preset.savePrompt": "给这个预设起个名字（留空则自动命名）",
+    "preset.deleteConfirm": "确认删除这个自定义预设？",
+    "preset.mine": "自定义",
+    "flt.emailAlias": "邮箱 +alias 子地址标签（可选）",
+    "flt.emailAliasPh": "如 us01（Gmail 生成 name+us01@gmail.com）",
+    "offline.cacheAll": "离线缓存 36 国数据",
+    "offline.idle": "未检查离线缓存",
+    "offline.checking": "正在查询离线缓存…",
+    "offline.progress": "正在缓存离线数据：{done}/{total}（失败 {failed}）",
+    "offline.done": "✓ 离线缓存完成：{done}/{total}（失败 {failed}）",
+    "offline.cached": "已缓存 {cached}/{total} 个国家数据",
+    "offline.caching": "正在缓存…",
+    "offline.unsupported": "当前环境未启用 Service Worker，无法离线缓存",
+    "offline.ready": "当前离线缓存：已缓存 {cached}/{total} 国",
+    "cgen.bin": "自定义 BIN 前缀（6-8 位）",
+    "cgen.binGenerate": "按 BIN 生成",
+    "cgen.binInvalid": "请输入 6-8 位数字 BIN 前缀",
+    "cgen.binHint": "补全卡号并通过 Luhn 校验，自动识别卡组织",
+    "qr.title": "二维码",
+    "qr.tabShare": "分享链接 QR",
+    "qr.tabVcard": "vCard 联系人 QR",
+    "qr.shareHint": "扫码即可在另一台设备打开当前 Seed 的可复现链接",
+    "qr.vcardHint": "扫码即可将当前身份保存为联系人名片",
+    "qr.downloadSvg": "下载 SVG",
+    "qr.copied": "✓ 已复制二维码内容",
+    "qr.noData": "暂无数据，请先生成身份",
+    "qr.downloaded": "SVG 已下载",
+    "batch.scope": "国家范围：",
+    "batch.scopeCurrent": "当前国家",
+    "batch.scopeMulti": "多国家混合（随机覆盖多国）",
+    "batch.vcard": "下载 vCard (.vcf)",
+    "batch.playwright": "下载 Playwright Fixture",
+    "batch.copyPw": "复制 Fixture",
+    "batch.pwCopied": "✓ 已复制 Playwright Fixture",
+    "batch.vcardExported": "vCard 已导出",
+    "batch.pwExported": "Playwright Fixture 已导出",
+    "batch.multiHint": "多国家混合会对每个随机国家按需加载数据后生成",
+    "card.vcard": "下载 vCard (.vcf)",
+    "toast.vcard": "✓ vCard 已下载",
+    "cval.tabPostal": "邮编校验 (36国)",
+    "cval.tabPhone": "电话 E.164",
+    "postal.placeholder": "输入邮编，例如 10001 / SW1A 1AA / K1A 0B1",
+    "postal.useZip": "填入当前邮编",
+    "postal.hint": "覆盖全部 36 国邮编正则校验，并给出格式提示",
+    "postal.expected": "期望格式：",
+    "phone.placeholder": "输入电话号码，例如 +1 212 555 0123 / 13800138000",
+    "phone.usePhone": "填入当前电话",
+    "phone.hint": "覆盖全部 36 国电话格式校验并输出标准 E.164",
+    "phone.e164": "E.164：",
+    "phone.digitsLabel": "纯数字：",
+    "phone.expected": "期望格式："
+  });
+  Object.assign(I18N.en, {
+    "seed.qr": "QR Code",
+    "preset.title": "Scenario Presets",
+    "preset.save": "Save current config as preset",
+    "preset.saved": "✓ Custom preset saved",
+    "preset.deleted": "Custom preset deleted",
+    "preset.applied": "✓ Preset applied: ",
+    "preset.savePrompt": "Name this preset (leave empty for auto name)",
+    "preset.deleteConfirm": "Delete this custom preset?",
+    "preset.mine": "Custom",
+    "flt.emailAlias": "Email +alias sub-address tag (optional)",
+    "flt.emailAliasPh": "e.g. us01 (Gmail becomes name+us01@gmail.com)",
+    "offline.cacheAll": "Cache all 36 countries offline",
+    "offline.idle": "Offline cache not checked",
+    "offline.checking": "Checking offline cache…",
+    "offline.progress": "Caching offline data: {done}/{total} (failed {failed})",
+    "offline.done": "✓ Offline cache complete: {done}/{total} (failed {failed})",
+    "offline.cached": "{cached}/{total} countries cached",
+    "offline.caching": "Caching…",
+    "offline.unsupported": "Service Worker is not available here; offline caching is disabled",
+    "offline.ready": "Offline cache: {cached}/{total} countries cached",
+    "cgen.bin": "Custom BIN prefix (6-8 digits)",
+    "cgen.binGenerate": "Generate by BIN",
+    "cgen.binInvalid": "Enter a 6-8 digit BIN prefix",
+    "cgen.binHint": "Completes the number, passes Luhn, auto-detects the card brand",
+    "qr.title": "QR Code",
+    "qr.tabShare": "Share Link QR",
+    "qr.tabVcard": "vCard Contact QR",
+    "qr.shareHint": "Scan to open the reproducible Seed link on another device",
+    "qr.vcardHint": "Scan to save the current identity as a contact card",
+    "qr.downloadSvg": "Download SVG",
+    "qr.copied": "✓ QR content copied",
+    "qr.noData": "Generate an identity first",
+    "qr.downloaded": "SVG downloaded",
+    "batch.scope": "Country scope:",
+    "batch.scopeCurrent": "Current country",
+    "batch.scopeMulti": "Multi-country mix (random countries)",
+    "batch.vcard": "Download vCard (.vcf)",
+    "batch.playwright": "Download Playwright Fixture",
+    "batch.copyPw": "Copy Fixture",
+    "batch.pwCopied": "✓ Playwright Fixture copied",
+    "batch.vcardExported": "vCard exported",
+    "batch.pwExported": "Playwright Fixture exported",
+    "batch.multiHint": "Multi-country mix loads each random country's dataset on demand",
+    "card.vcard": "Download vCard (.vcf)",
+    "toast.vcard": "✓ vCard downloaded",
+    "cval.tabPostal": "Postal Code (36 countries)",
+    "cval.tabPhone": "Phone E.164",
+    "postal.placeholder": "Postal code, e.g. 10001 / SW1A 1AA / K1A 0B1",
+    "postal.useZip": "Use current postal code",
+    "postal.hint": "Validates postal codes for all 36 countries and shows the expected format",
+    "postal.expected": "Expected: ",
+    "phone.placeholder": "Phone number, e.g. +1 212 555 0123 / 13800138000",
+    "phone.usePhone": "Use current phone",
+    "phone.hint": "Validates phone format for all 36 countries and outputs E.164",
+    "phone.e164": "E.164: ",
+    "phone.digitsLabel": "Digits: ",
+    "phone.expected": "Expected: "
+  });
+
   let lang = localStorage.getItem("addr_lang") || "zh";
   const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k;
 
@@ -257,7 +376,7 @@
   }
 
   function ascii(s) {
-    return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z]/g, "").toLowerCase();
+    return GEN.ascii(s);
   }
 
   function makePassword() {
@@ -413,10 +532,35 @@
 
   /* ================= OSM 真实街道 ================= */
   const OSM_KEY = "addr_osm_streets_v1";
+  const OSM_MAX_ENTRIES = 40;
+  const OSM_MAX_BYTES = 450 * 1024;
   let osmCache = {};
-  try { osmCache = JSON.parse(localStorage.getItem(OSM_KEY) || "{}"); } catch (e) { osmCache = {}; }
+  try { osmCache = JSON.parse(localStorage.getItem(OSM_KEY) || "{}") || {}; } catch (e) { osmCache = {}; }
+  function osmCacheBytes(obj) {
+    try {
+      const str = JSON.stringify(obj);
+      if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str).length;
+      return str.length * 2;
+    } catch (e) { return Infinity; }
+  }
+  /* 容量上限：最多 40 个城市，且序列化后不超过 450KB；超出时按最旧/最久未使用优先淘汰 */
+  function pruneOsmCache() {
+    const keys = Object.keys(osmCache);
+    while (keys.length > OSM_MAX_ENTRIES) delete osmCache[keys.shift()];
+    while (keys.length > 1 && osmCacheBytes(osmCache) > OSM_MAX_BYTES) delete osmCache[keys.shift()];
+  }
   function saveOsm() {
-    try { localStorage.setItem(OSM_KEY, JSON.stringify(osmCache)); } catch (e) { /* ignore */ }
+    pruneOsmCache();
+    try { localStorage.setItem(OSM_KEY, JSON.stringify(osmCache)); }
+    catch (e) {
+      /* localStorage 配额仍不足：继续淘汰最旧条目后重试，直至写入成功或仅剩一条 */
+      const keys = Object.keys(osmCache);
+      while (keys.length > 0) {
+        delete osmCache[keys.shift()];
+        try { localStorage.setItem(OSM_KEY, JSON.stringify(osmCache)); return; } catch (e2) { /* continue */ }
+      }
+      try { localStorage.removeItem(OSM_KEY); } catch (e3) { /* ignore */ }
+    }
   }
   const inflight = {};
 
@@ -431,8 +575,14 @@
     const base = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=" + cc.toLowerCase();
     let geo = [];
     try {
-      geo = await (await fetchWithTimeout(base + "&city=" + encodeURIComponent(cityName) + "&state=" + encodeURIComponent(regionName), {}, 5000)).json();
-      if (!geo.length) geo = await (await fetchWithTimeout(base + "&city=" + encodeURIComponent(cityName), {}, 5000)).json();
+      const res1 = await fetchWithTimeout(base + "&city=" + encodeURIComponent(cityName) + "&state=" + encodeURIComponent(regionName), {}, 5000);
+      if (!res1.ok) throw new Error("nominatim: HTTP " + res1.status);
+      geo = await res1.json();
+      if (!geo.length) {
+        const res2 = await fetchWithTimeout(base + "&city=" + encodeURIComponent(cityName), {}, 5000);
+        if (!res2.ok) throw new Error("nominatim: HTTP " + res2.status);
+        geo = await res2.json();
+      }
     } catch (e) { /* fallback */ }
     if (!geo.length) throw new Error("nominatim: not found");
     const g = geo[0];
@@ -450,6 +600,7 @@
       try {
         const res = await fetchWithTimeout(ep,
           { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(q) }, 10000);
+        if (!res.ok) throw new Error("overpass: HTTP " + res.status);
         json = await res.json();
         break;
       } catch (e) { /* next */ }
@@ -467,11 +618,22 @@
 
   function getRealStreets(cityName, regionName, cc, onReady) {
     const key = cc + "|" + cityName;
-    if (osmCache[key]) return osmCache[key];
+    if (osmCache[key]) {
+      /* LRU：命中后把该城市移到队尾（最新） */
+      const hit = osmCache[key];
+      delete osmCache[key];
+      osmCache[key] = hit;
+      return hit;
+    }
     if (inflight[key]) return null;
     inflight[key] = true;
     fetchRealStreets(cityName, regionName, cc)
-      .then((names) => { osmCache[key] = names; saveOsm(); if (onReady) onReady(names.length); })
+      .then((names) => {
+        if (osmCache[key]) delete osmCache[key];
+        osmCache[key] = names;
+        saveOsm();
+        if (onReady) onReady(names.length);
+      })
       .catch(() => { if (onReady) onReady(0); })
       .finally(() => { delete inflight[key]; });
     return null;
@@ -550,90 +712,57 @@
     return m.areas ? rand(m.areas) : "";
   }
 
-  const US_UNIT_TYPES = ["Apt 4B", "Apt 12A", "Apt 3", "Apt 207", "Suite 100", "Ste 210", "Unit 5", "Unit 18", "#2", "#8C"];
-  function makeStreet(cc, cityName, regionName, forceNumber, addUnit, allowOsm) {
+  /* 地址生成逻辑已抽离至 js/gen_core.js；前端仅负责 OSM 街道获取、DOM 选项与渲染 */
+  function resolveStreetBase(cc, cityName, regionName, allowOsm) {
     const meta = META[cc];
-    let base = null;
     streetSource = "pool";
-    if (allowOsm && meta.num !== "jp" && $("chkOsm") && $("chkOsm").checked) {
+    if (meta.num === "jp") { streetSource = "jp"; return null; }
+    let base = null;
+    if (allowOsm && $("chkOsm") && $("chkOsm").checked) {
       const cached = getRealStreets(cityName, regionName, cc, onStreetsCached);
       if (cached) { base = rand(cached); streetSource = "osm"; }
     }
-    const num = rint(1, 9999);
-    if (meta.num === "jp") {
-      streetSource = "jp";
-      return `${rint(1, 9)}-${rint(1, 30)}-${rint(1, 20)} ${base || cityName}`;
+    if (!base) {
+      base = rand(meta.streets && meta.streets.length ? meta.streets : N.US_STREETS);
+      if (streetSource === "pool") streetSource = meta.streets && meta.streets.length ? "local" : "pool";
     }
-    if (!base) base = rand(meta.streets && meta.streets.length ? meta.streets : N.US_STREETS);
-    if (streetSource === "pool") streetSource = meta.streets && meta.streets.length ? "local" : "pool";
-    const withNumber = forceNumber || coin(0.75);
-    if (!withNumber) return base;
-    let out = "";
-    switch (meta.num) {
-      case "after": out = `${base} ${num}`; break;
-      case "comma": out = `${base}, ${num}`; break;
-      case "tr": out = `${base} No:${num}`; break;
-      case "id": out = `${base} No.${num}`; break;
-      case "cn": out = `${base}${num}号`; break;
-      default: out = `${num} ${base}`;
-    }
-    if (cc === "US" && addUnit && coin(0.35)) out += " " + rand(US_UNIT_TYPES);
-    return out;
+    return base;
   }
 
   function onStreetsCached(n) {
     if (current && n > 0 && $("streetSrc")) { $("streetSrc").textContent = t("src.osm").replace("{n}", n); }
   }
 
+  const EMAIL_ALIAS_KEY = "addr_custom_email_alias";
   function getCustomEmailDomain() {
     const raw = ($("customEmailDomain") ? $("customEmailDomain").value : localStorage.getItem("addr_custom_email_domain") || "").trim();
     const cleaned = raw.replace(/^@+/, "").replace(/[^a-zA-Z0-9.-]/g, "");
     return cleaned && cleaned.includes(".") ? cleaned : "";
   }
 
+  function getCustomEmailAlias() {
+    const el = $("customEmailAlias");
+    let raw;
+    if (el) raw = el.value;
+    else { try { raw = localStorage.getItem(EMAIL_ALIAS_KEY) || ""; } catch (e) { raw = ""; } }
+    return GEN.sanitizeAlias(raw);
+  }
+
+  function persistEmailAlias() {
+    const el = $("customEmailAlias");
+    try { localStorage.setItem(EMAIL_ALIAS_KEY, GEN.sanitizeAlias(el ? el.value : "")); } catch (e) { /* ignore */ }
+  }
+
   function makeEmail(loc, first, last) {
     const domain = getCustomEmailDomain() || rand(META[currentCountry].email);
-    const lastAscii = loc.asciiLast ? (loc.asciiLast[last] || ascii(last) || "user") : ascii(last) || "user";
-    if (loc.asciiLast) return `${lastAscii}${rint(100, 9999)}@${domain}`;
-    const f = ascii(first), l = ascii(last);
-    if (!f && !l) return `user${rint(1000, 9999)}@${domain}`;
-    const pat = rint(0, 3);
-    if (pat === 0) return `${f}.${l}${rint(100, 9999)}@${domain}`;
-    if (pat === 1) return `${f}${l}${rint(10, 999)}@${domain}`;
-    if (pat === 2) return `${f[0] || "u"}.${l}${rint(10, 999)}@${domain}`;
-    return `${f}_${l}${rint(10, 99)}@${domain}`;
+    return GEN.makeEmail(loc, first, last, domain, getCustomEmailAlias(), rngf);
   }
 
   function composeAddressStrings(cc, meta, street, cityName, stateShort, regionName, zip, fullName, countryDisplay) {
-    let fullAddressNative = "", fullAddressEn = "", fullAddressZh = "";
-    if (cc === "US") {
-      fullAddressNative = `${street}, ${cityName}, ${stateShort} ${zip}, United States`;
-      fullAddressEn = fullAddressNative;
-      fullAddressZh = `美国 ${N.US_STATES[stateShort] ? N.US_STATES[stateShort].name : regionName} ${N.FAMOUS_ZH[cityName] || cityName}市 ${street}，邮编 ${zip}`;
-    } else if (cc === "CN") {
-      fullAddressNative = `${regionName}${cityName}${street}`;
-      const streetEn = N.CN_STREETS_EN[street.replace(/\d+号$/, "")]
-        ? `${street.match(/\d+号$/) ? "No. " + street.match(/\d+号$/)[0].replace("号", "") + " " : ""}${N.CN_STREETS_EN[street.replace(/\d+号$/, "")]}`
-        : street;
-      const provEn = N.CN_PROVINCES_EN[regionName] || regionName;
-      fullAddressEn = `${streetEn}, ${cityName}, ${provEn} ${zip}, China`;
-      fullAddressZh = `${regionName} ${cityName} ${street}，邮政编码 ${zip}`;
-    } else if (cc === "JP") {
-      fullAddressNative = `〒${zip} ${regionName} ${street}, Japan`;
-      fullAddressEn = `${street}, ${regionName} ${zip}, Japan`;
-      fullAddressZh = `日本 ${regionName} ${street}，邮编 ${zip}`;
-    } else {
-      fullAddressNative = `${street}, ${zip} ${cityName}, ${meta.name}`;
-      fullAddressEn = `${street}, ${cityName}, ${regionName} ${zip}, ${meta.name}`;
-      fullAddressZh = `${meta.zh} ${regionName} ${N.FAMOUS_ZH[cityName] || cityName} ${street}，邮编 ${zip}`;
-    }
-    const addrBlock = cc === "US"
-      ? `${fullName}\n${street}\n${cityName}, ${stateShort} ${zip}\nUnited States`
-      : `${fullName}\n${street}\n${cityName} ${zip}\n${regionName}\n${countryDisplay}`;
-    return { fullAddressNative, fullAddressEn, fullAddressZh, addrBlock };
+    return GEN.composeAddressStrings(cc, meta, street, cityName, stateShort, regionName, zip, fullName, countryDisplay, N);
   }
 
-  /* 纯数据生成：无 DOM 渲染与历史副作用，可供单次生成和批量生成复用 */
+  /* 纯数据生成：无 DOM 渲染与历史副作用；核心生成走 js/gen_core.js，单次与批量生成共用 */
   function buildRecord(opts) {
     opts = opts || {};
     const cc = opts.country || currentCountry;
@@ -642,108 +771,65 @@
 
     const explicitSeed = opts.seed !== undefined && opts.seed !== null && String(opts.seed).trim() !== "";
     const seedStr = explicitSeed ? String(opts.seed).trim() : makeShortSeed();
-    RNG.rng = CC.mulberry32(CC.hashSeed(seedStr));
 
-    const regions = cdata.regions;
     const forceNumber = opts.house !== undefined ? !!opts.house : ($("chkHouse") ? $("chkHouse").checked : true);
     const addUnit = cc === "US" && (opts.unit !== undefined ? !!opts.unit : ($("chkUnit") ? $("chkUnit").checked : false));
     const useZip4 = cc === "US" && (opts.zip4 !== undefined ? !!opts.zip4 : ($("chkZip4") ? $("chkZip4").checked : false));
     const allowOsm = opts.allowOsm !== false;
+    const stateOpt = opts.state !== undefined ? opts.state : ($("selState") ? $("selState").value : "");
+    const cityOpt = opts.city !== undefined ? opts.city : ($("selCity") ? $("selCity").value : "");
+    const freeOpt = !!(opts.taxFree || opts.free);
 
-    let rkey = opts.state !== undefined ? opts.state : ($("selState") ? $("selState").value : null);
-    let cityName = opts.city !== undefined ? opts.city : ($("selCity") ? $("selCity").value : null);
-    if (opts.taxFree && cc === "US") rkey = rand(FREE_CODES);
-    if (rkey && !regions[rkey]) {
-      const hit = Object.keys(regions).find((k) => regions[k].n.toLowerCase() === String(rkey).toLowerCase());
-      rkey = hit || null;
-    }
-    if (!rkey && cityName) {
-      rkey = Object.keys(regions).find((k) => regions[k].cities.some((x) => x.n.toLowerCase() === String(cityName).toLowerCase())) || null;
-    }
-    if (!rkey || !regions[rkey]) rkey = rand(Object.keys(regions));
-    const region = regions[rkey];
-    if (cityName && !region.cities.some((x) => x.n.toLowerCase() === String(cityName).toLowerCase())) cityName = null;
-    const city = cityName ? region.cities.find((x) => x.n.toLowerCase() === String(cityName).toLowerCase()) : rand(region.cities);
-
-    const loc = LOCALES[meta.locale];
-    const gender = coin(0.5) ? "Male" : "Female";
-    const first = gender === "Male" ? rand(loc.m) : rand(loc.f);
-    const last = rand(loc.l);
-    let fullName = loc.order === "lf" ? `${last} ${first}` : `${first} ${last}`;
-    const birthYear = rint(1965, 2004);
-    const birthMonth = rint(1, 12);
-    const birthDay = rint(1, 28);
-    const dobStr = `${birthYear}-${String(birthMonth).padStart(2, "0")}-${String(birthDay).padStart(2, "0")}`;
-    const age = new Date().getFullYear() - birthYear;
-    const zodiac = getZodiac(birthMonth, birthDay);
-
-    const zipBase = rand(city.z);
-    let zip = (cc === "US" && useZip4) ? `${zipBase}-${String(rint(0, 9999)).padStart(4, "0")}` : zipBase;
-    let street = makeStreet(cc, city.n, region.n, forceNumber, addUnit, allowOsm);
-    let finalCity = city.n;
-    let finalStateShort = (rkey !== region.n && /^[A-Za-z]{1,3}$/.test(rkey)) ? rkey : region.n;
-    let finalRegionName = region.n;
-    let finalLocation = { lat: city.c[0], lng: city.c[1] };
-
-    const countryDisplay = lang === "zh" ? meta.zh : meta.name;
-    let localPhone = meta.phone(pickArea(cc, rkey, region), H);
-    let email = makeEmail(loc, first, last);
-
-    // 信用卡（品牌跟随国家，走 CC_CORE 统一规则）
-    const brandKey = rand(CC.countryBrands(cc));
-    const cardNum = CC.makeNumber(brandKey, rngf);
-    let cardNumber = CC.groupNumber(cardNum, brandKey);
-    let cardExpiry = CC.makeExpiry(rngf, new Date());
-    let cardCvv = CC.makeCvv(brandKey, rngf);
-    let cardType = CC.DISPLAY[brandKey] || brandKey;
-
-    // 银行信息与合规测试证件号
-    const bankInfo = CC.makeBankInfo(cc, rngf);
-    const natId = ID.makeNationalId(cc, rngf, { region: finalRegionName, dob: dobStr, gender });
-    const geoCtx = ID.getGeoContext(cc, finalLocation.lat, finalLocation.lng, rkey);
-
-    // 若启用了字段锁定（非显式 seed 复现且非批量模式），保留锁定字段值
     const useLocks = !explicitSeed && !opts.ignoreLocks && current && current.countryCode === cc;
+    const locks = {};
     if (useLocks) {
-      if (lockedFields.has("fullName")) fullName = current.fullName;
-      if (lockedFields.has("street")) street = current.street;
+      if (lockedFields.has("fullName")) locks.fullName = current.fullName;
+      if (lockedFields.has("street")) locks.street = current.street;
       if (lockedFields.has("city")) {
-        finalCity = current.city;
-        finalStateShort = current.state;
-        finalRegionName = current.stateFull;
-        finalLocation = current.location;
+        locks.city = current.city;
+        locks.state = current.state;
+        locks.stateFull = current.stateFull;
+        locks.location = current.location;
       }
-      if (lockedFields.has("zip")) zip = current.zip;
-      if (lockedFields.has("phone")) localPhone = current.phoneVariants ? current.phoneVariants.local : current.phone;
-      if (lockedFields.has("email")) email = current.email;
+      if (lockedFields.has("zip")) locks.zip = current.zip;
+      if (lockedFields.has("phone")) locks.phoneLocal = current.phoneVariants ? current.phoneVariants.local : current.phone;
+      if (lockedFields.has("email")) locks.email = current.email;
       if (lockedFields.has("card")) {
-        cardType = current.cardType;
-        cardNumber = current.cardNumber;
-        cardExpiry = current.cardExpiry;
-        cardCvv = current.cardCvv;
+        locks.cardType = current.cardType;
+        locks.cardNumber = current.cardNumber;
+        locks.cardExpiry = current.cardExpiry;
+        locks.cardCvv = current.cardCvv;
       }
     }
 
-    const nameParts = fullName.split(/\s+/);
-    const firstName = loc.order === "lf" ? nameParts.slice(1).join(" ") : nameParts[0];
-    const lastName = loc.order === "lf" ? nameParts[0] : nameParts.slice(1).join(" ");
+    const activeTpl = $("bfTplTabs") ? $("bfTplTabs").querySelector(".active") : null;
+    const billingTpl = opts.billing !== undefined ? opts.billing : (activeTpl ? (activeTpl.getAttribute("data-bf-tpl") || "google") : "google");
 
-    const addrStrings = composeAddressStrings(cc, meta, street, finalCity, finalStateShort, finalRegionName, zip, fullName, countryDisplay);
-    const phoneVariants = ID.formatPhoneVariants(localPhone, cc);
+    RNG.rng = CC.mulberry32(CC.hashSeed(seedStr + "|street"));
+    let core;
+    try {
+      core = GEN.generateIdentityCore(cc, cdata, { names: N, CC: CC, ID: ID }, {
+        seed: seedStr,
+        state: stateOpt || "", city: cityOpt || "",
+        free: freeOpt, taxFree: freeOpt,
+        house: forceNumber, unit: addUnit, zip4: useZip4,
+        emailDomain: opts.emailDomain !== undefined ? opts.emailDomain : getCustomEmailDomain(),
+        emailAlias: opts.emailAlias !== undefined ? opts.emailAlias : getCustomEmailAlias(),
+        gst: opts.gst,
+        billing: billingTpl,
+        lang: lang,
+        streetBase: function (cityName, regionName) { return resolveStreetBase(cc, cityName, regionName, allowOsm); },
+        locked: locks
+      });
+    } catch (e) { return null; }
+    if (!core) return null;
 
-    const billing = {
-      firstName: firstName || fullName,
-      lastName: lastName || fullName,
-      fullName,
-      street,
-      city: finalCity,
-      region: finalRegionName,
-      zip,
-      country: countryDisplay,
-      countryEn: meta.name,
-      countryCode: cc,
-      gst: GST_COUNTRIES.indexOf(cc) >= 0 ? makeGst(cc) : ""
-    };
+    /* 前端专属展示字段：以独立子种子派生，保证同 Seed 完全可复现 */
+    RNG.rng = CC.mulberry32(CC.hashSeed(seedStr + "|profile"));
+    const loc = LOCALES[meta.locale];
+    const fullName = core.fullName, gender = core.gender;
+    const first = core.firstName, last = core.lastName;
+    const geoCtx = core.geo;
 
     const userHandle = (ascii(first)[0] || "u") + ascii(last) + rint(10, 99);
     const secQObj = rand(N.SECURITY_QUESTIONS);
@@ -764,14 +850,14 @@
       id: recordId,
       countryCode: cc,
       fullName, gender,
-      title: gender === "Male" ? rand(loc.tm) : rand(loc.tf),
-      dob: dobStr,
-      age, zodiac,
-      nationalId: natId.value,
-      nationalIdLabelZh: natId.labelZh,
-      nationalIdLabelEn: natId.labelEn,
-      secondaryId: natId.secondaryValue || "",
-      secondaryIdLabel: natId.secondaryLabel || "",
+      title: core.title,
+      dob: core.dob,
+      age: core.age, zodiac: core.zodiac,
+      nationalId: core.nationalId,
+      nationalIdLabelZh: core.nationalIdLabelZh,
+      nationalIdLabelEn: core.nationalIdLabelEn,
+      secondaryId: core.secondaryId || "",
+      secondaryIdLabel: core.secondaryIdLabel || "",
       hair: rand(N.HAIR),
       bloodType,
       bodyStats: `${heightCm} cm / ${weightKg} kg (BMI: ${bmi})`,
@@ -796,22 +882,22 @@
       macAddress: makeMac(),
       uuid: makeUuid(),
       personalUrl: `https://github.com/${userHandle}`,
-      country: countryDisplay,
-      street, city: finalCity, state: finalStateShort, stateFull: finalRegionName, zip,
-      phone: phoneVariants[currentPhoneFmt] || localPhone,
-      phoneVariants,
-      email,
-      fullAddress: addrStrings.fullAddressNative,
+      country: core.countryDisplay,
+      street: core.street, city: core.city, state: core.state, stateFull: core.stateFull, zip: core.zip,
+      phone: core.phoneVariants[currentPhoneFmt] || core.phone,
+      phoneVariants: core.phoneVariants,
+      email: core.email,
+      fullAddress: core.fullAddress,
       variants: {
-        native: addrStrings.fullAddressNative,
-        en: addrStrings.fullAddressEn,
-        zh: addrStrings.fullAddressZh
+        native: core.variants.native,
+        en: core.variants.en,
+        zh: core.variants.zh
       },
-      addrBlock: addrStrings.addrBlock,
-      billing,
-      cardType, cardNumber, cardExpiry, cardCvv,
-      bankAccount: bankInfo.account, swift: bankInfo.swift,
-      location: finalLocation,
+      addrBlock: core.addrBlock,
+      billing: core.billing,
+      cardType: core.cardType, cardNumber: core.cardNumber, cardExpiry: core.cardExpiry, cardCvv: core.cardCvv,
+      bankAccount: core.bankAccount, swift: core.swift,
+      location: core.location,
       seed: seedStr,
       generatedAt: new Date().toISOString()
     };
@@ -933,7 +1019,8 @@
     if (gLink) gLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + "," + lng)}`;
     if (aLink) {
       aLink.href = `https://uri.amap.com/marker?position=${gcjLng.toFixed(6)},${gcjLat.toFixed(6)}&name=${qAddr}&coordinate=gaode&callnative=0`;
-      aLink.style.display = currentCountry === "CN" ? "inline-block" : "none";
+      // 显示高德外链按钮：地图引擎选高德，或当前国家为中国大陆
+      aLink.style.display = (currentMapType === "amap" || currentCountry === "CN") ? "inline-block" : "none";
     }
 
     if (currentMapType === "google") {
@@ -1253,8 +1340,12 @@
     if ($("selCity") && $("selCity").value) p.set("city", $("selCity").value);
     if (current.seed) p.set("seed", current.seed);
     if ($("chkZip4") && $("chkZip4").checked && current.countryCode === "US") p.set("zip4", "1");
+    if ($("chkUnit") && $("chkUnit").checked && current.countryCode === "US") p.set("unit", "1");
+    if ($("chkHouse") && !$("chkHouse").checked) p.set("house", "0");
     const dom = getCustomEmailDomain();
     if (dom) p.set("emailDomain", dom);
+    const alias = getCustomEmailAlias();
+    if (alias) p.set("emailAlias", alias);
     return `${base}?${p.toString()}`;
   }
 
@@ -1414,13 +1505,16 @@
         const regKeys = Object.keys(cdata.regions);
         const searchReg = (loc.region || "").toLowerCase();
         if (searchReg) {
-          const hitKey = regKeys.find((k) => k.toLowerCase() === searchReg || cdata.regions[k].n.toLowerCase() === searchReg || cdata.regions[k].n.toLowerCase().includes(searchReg));
+          // 先精确匹配（代码/全名），未命中再降级为包含匹配
+          const hitKey = regKeys.find((k) => k.toLowerCase() === searchReg || cdata.regions[k].n.toLowerCase() === searchReg)
+            || regKeys.find((k) => k.toLowerCase().includes(searchReg) || cdata.regions[k].n.toLowerCase().includes(searchReg));
           if (hitKey) {
             matchedState = hitKey;
             const regObj = cdata.regions[hitKey];
             const searchCity = (loc.city || "").toLowerCase();
             if (searchCity) {
-              const hitCity = regObj.cities.find((c) => c.n.toLowerCase() === searchCity || c.n.toLowerCase().includes(searchCity));
+              const hitCity = regObj.cities.find((c) => c.n.toLowerCase() === searchCity)
+                || regObj.cities.find((c) => c.n.toLowerCase().includes(searchCity));
               if (hitCity) matchedCity = hitCity.n;
             }
           }
@@ -1822,6 +1916,8 @@
     if (current) render();
     updateVersionUI();
     updateFavBadge();
+    renderPresetBar();
+    initValidatorCountrySelects();
   }
 
   function dataBuildTime() { return window.ADDR_DATA_BUILD_TIME || "-"; }
@@ -2044,38 +2140,83 @@
     `).join("");
 
     const html = `
-      <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
-        <label><b>${lang === "zh" ? "生成数量：" : "Count:"}</b>
-          <select id="batchCount" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line);margin-left:6px">
-            <option value="5">5 条 (Records)</option>
-            <option value="10" selected>10 条 (Records)</option>
-            <option value="20">20 条 (Records)</option>
-            <option value="50">50 条 (Records)</option>
-          </select>
-        </label>
-        <button class="btn solid" id="btnRunBatch">${lang === "zh" ? "立即生成" : "Generate Now"}</button>
+      <div class="batch-grid">
+        <div class="batch-row">
+          <label><b>${lang === "zh" ? "生成数量：" : "Count:"}</b>
+            <select id="batchCount">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+          <label><b>${lang === "zh" ? "国家范围：" : "Country scope:"}</b>
+            <select id="batchScope">
+              <option value="current">${lang === "zh" ? "当前国家（" + currentCountry + "）" : "Current country (" + currentCountry + ")"}</option>
+              <option value="multi">${lang === "zh" ? "多国家混合（随机覆盖多国）" : "Multi-country mix"}</option>
+            </select>
+          </label>
+          <button class="btn solid" id="btnRunBatch">${lang === "zh" ? "立即生成" : "Generate Now"}</button>
+        </div>
+        <div id="batchScopeHint" style="font-size:12px;color:var(--muted)"></div>
+        <div style="font-size:12px;color:var(--muted)">${lang === "zh" ? "勾选导出字段（作用于 CSV / SQL / Markdown）：" : "Select columns for CSV / SQL / Markdown:"}</div>
+        <div class="export-cols" id="batchCols">${colChecks}</div>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${lang === "zh" ? "勾选导出字段（作用于 CSV / SQL / Markdown）：" : "Select columns for CSV / SQL / Markdown:"}</div>
-      <div class="export-cols" id="batchCols">${colChecks}</div>
       <div id="batchResultArea">
-        <p style="color:var(--muted);font-size:13px">${lang === "zh" ? "纯内存极速批量生成，不重载地图且不覆盖历史记录；支持 CSV / JSON / SQL INSERT / Markdown 表格导出与复制。" : "In-memory fast batch generation. Supports CSV, JSON, SQL INSERT, and Markdown export."}</p>
+        <p style="color:var(--muted);font-size:13px">${lang === "zh" ? "纯内存极速批量生成，不重载地图且不覆盖历史记录；支持 CSV / JSON / SQL INSERT / Markdown / vCard / Playwright Fixture 导出与复制。" : "In-memory fast batch generation. Supports CSV, JSON, SQL INSERT, Markdown, vCard and Playwright fixture export."}</p>
       </div>
     `;
     openModal(t("modal.batch"), html);
 
     const getSelectedCols = () => Array.from(document.querySelectorAll(".batch-col-chk:checked")).map((el) => el.value);
 
-    $("btnRunBatch").onclick = () => {
+    const syncScopeHint = () => {
+      const hint = $("batchScopeHint");
+      if (!hint) return;
+      hint.textContent = ($("batchScope") && $("batchScope").value === "multi") ? t("batch.multiHint") : "";
+    };
+    if ($("batchScope")) $("batchScope").addEventListener("change", syncScopeHint);
+    syncScopeHint();
+
+    $("btnRunBatch").onclick = async () => {
       const cnt = parseInt($("batchCount").value, 10) || 10;
+      const scope = $("batchScope") ? $("batchScope").value : "current";
+      const runBtn = $("btnRunBatch");
       const list = [];
-      for (let i = 0; i < cnt; i++) {
-        // P0 修复：调用纯函数 buildRecord，不触发 DOM/iframe 重载也不冲刷历史记录
-        const rec = buildRecord({ ignoreLocks: true, allowOsm: false });
-        if (rec) list.push(rec);
+      if (scope === "multi") {
+        // 多国家混合：随机覆盖多国，逐个确保对应分包已加载
+        runBtn.disabled = true;
+        runBtn.textContent = lang === "zh" ? "加载多国数据中…" : "Loading country data…";
+        const others = CC_LIST.filter((c) => c !== currentCountry).slice().sort(() => Math.random() - 0.5);
+        const countries = [currentCountry].concat(others).slice(0, Math.max(1, Math.min(cnt, CC_LIST.length)));
+        for (let k = 0; k < countries.length; k++) {
+          const c = countries[k];
+          try { await ensureCountryData(c); } catch (e) { /* 单个国家失败则跳过 */ }
+          runBtn.textContent = (lang === "zh" ? "加载数据 " : "Loading ") + (k + 1) + "/" + countries.length + "…";
+        }
+        const usable = countries.filter((c) => DATA[c] && DATA[c].regions);
+        for (let i = 0; i < cnt; i++) {
+          const cc = usable.length ? usable[i % usable.length] : currentCountry;
+          const rec = buildRecord({
+            ignoreLocks: true, allowOsm: false, country: cc,
+            state: cc === currentCountry ? undefined : "",
+            city: cc === currentCountry ? undefined : ""
+          });
+          if (rec) list.push(rec);
+        }
+        runBtn.disabled = false;
+        runBtn.textContent = lang === "zh" ? "立即生成" : "Generate Now";
+      } else {
+        for (let i = 0; i < cnt; i++) {
+          // P0 修复：调用纯函数 buildRecord，不触发 DOM/iframe 重载也不冲刷历史记录
+          const rec = buildRecord({ ignoreLocks: true, allowOsm: false });
+          if (rec) list.push(rec);
+        }
       }
       let previewRows = list.slice(0, 10).map((r, i) => `
         <tr>
           <td>${i + 1}</td>
+          <td>${ID.escHtml(r.countryCode || "")}</td>
           <td><b>${ID.escHtml(r.fullName)}</b></td>
           <td>${ID.escHtml(r.street)}</td>
           <td>${ID.escHtml(r.city)}, ${ID.escHtml(r.state)}</td>
@@ -2093,11 +2234,15 @@
             <button class="btn soft" id="btnBatchSql">SQL</button>
             <button class="btn soft" id="btnBatchMd">Markdown</button>
             <button class="btn ghost" id="btnBatchCopySql">${lang === "zh" ? "复制 SQL" : "Copy SQL"}</button>
+            <button class="btn soft" id="btnBatchVcard">${ID.escHtml(t("batch.vcard"))}</button>
+            <button class="btn soft" id="btnBatchPwTs">${lang === "zh" ? "下载 Playwright Fixture" : "Download Playwright Fixture"}</button>
+            <button class="btn soft" id="btnBatchPwJson">${lang === "zh" ? "下载 Fixture JSON" : "Download Fixture JSON"}</button>
+            <button class="btn ghost" id="btnBatchCopyPw">${ID.escHtml(t("batch.copyPw"))}</button>
           </div>
         </div>
         <div class="batch-table-wrap">
           <table class="batch-table">
-            <thead><tr><th>#</th><th>${lang === "zh" ? "姓名" : "Name"}</th><th>${lang === "zh" ? "街道" : "Street"}</th><th>${lang === "zh" ? "城市/地区" : "City"}</th><th>${lang === "zh" ? "邮编" : "ZIP"}</th><th>${lang === "zh" ? "证件号" : "ID"}</th></tr></thead>
+            <thead><tr><th>#</th><th>${lang === "zh" ? "国家" : "CC"}</th><th>${lang === "zh" ? "姓名" : "Name"}</th><th>${lang === "zh" ? "街道" : "Street"}</th><th>${lang === "zh" ? "城市/地区" : "City"}</th><th>${lang === "zh" ? "邮编" : "ZIP"}</th><th>${lang === "zh" ? "证件号" : "ID"}</th></tr></thead>
             <tbody>${previewRows}</tbody>
           </table>
         </div>
@@ -2109,6 +2254,14 @@
       $("btnBatchCopySql").onclick = async () => {
         const ok = await copyText(ID.toSqlInserts(list, "mock_identities", getSelectedCols()));
         toast(ok ? t("toast.copied") : t("toast.copyFail"));
+      };
+      $("btnBatchVcard").onclick = () => exportVcard(list, "identities");
+      $("btnBatchPwTs").onclick = () => exportPlaywrightFixture(list, { name: "IDENTITY_FIXTURES", format: "ts" });
+      $("btnBatchPwJson").onclick = () => exportPlaywrightFixture(list, { name: "identity-fixtures", format: "json" });
+      $("btnBatchCopyPw").onclick = async () => {
+        const code = ID.toPlaywrightFixture(list, { name: "IDENTITY_FIXTURES", format: "ts", title: t("doc.title") });
+        const ok = await copyText(code);
+        toast(ok ? t("batch.pwCopied") : t("toast.copyFail"));
       };
     };
   }
@@ -2345,6 +2498,19 @@
     $("cgenGrid").addEventListener("click", ccCopyHandler);
     if ($("cgenCopyAll")) $("cgenCopyAll").addEventListener("click", ccCopyAll);
     if ($("cgenExportCsv")) $("cgenExportCsv").addEventListener("click", ccExportCsv);
+    // 自定义 6-8 位 BIN 前缀生成：补齐长度 + Luhn 校验 + 自动识别卡组织
+    if ($("cgenBinBtn")) {
+      $("cgenBinBtn").addEventListener("click", generateBinCards);
+      if ($("cgenBin")) {
+        $("cgenBin").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); generateBinCards(); }
+        });
+        $("cgenBin").addEventListener("input", () => {
+          const clean = $("cgenBin").value.replace(/\D/g, "").slice(0, 8);
+          if (clean !== $("cgenBin").value) $("cgenBin").value = clean;
+        });
+      }
+    }
 
     // 切换 随机 Luhn 生成 / 支付网关沙箱卡
     document.querySelectorAll("#cgenModeTabs button").forEach((b) => {
@@ -2397,14 +2563,17 @@
       });
     }
 
-    // 综合校验器 Tab（信用卡 / 证件·IBAN·邮编）
+    // 综合校验器 Tab（信用卡 / 证件·IBAN·邮编 / 邮编 36 国 / 电话 E.164）
+    const valPanels = { card: "cvalPanel", id: "idvalPanel", postal: "postalvalPanel", phone: "phonevalPanel" };
     document.querySelectorAll("#valModeTabs button").forEach((b) => {
       b.addEventListener("click", () => {
         document.querySelectorAll("#valModeTabs button").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
-        const isId = b.dataset.valMode === "id";
-        if ($("cvalPanel")) $("cvalPanel").hidden = isId;
-        if ($("idvalPanel")) $("idvalPanel").hidden = !isId;
+        const mode = b.dataset.valMode || "card";
+        Object.keys(valPanels).forEach((k) => {
+          const el = $(valPanels[k]);
+          if (el) el.hidden = k !== mode;
+        });
       });
     });
 
@@ -2455,6 +2624,384 @@
         runIdValidator();
       });
     }
+
+    // 36 国邮编校验器
+    if ($("postalvalBtn")) {
+      $("postalvalBtn").addEventListener("click", runPostalValidator);
+      $("postalvalInput").addEventListener("input", runPostalValidator);
+      $("postalvalInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runPostalValidator(); } });
+      if ($("postalvalCountry")) $("postalvalCountry").addEventListener("change", () => { if ($("postalvalInput").value.trim()) runPostalValidator(); });
+      if ($("btnFillPostalZip")) $("btnFillPostalZip").addEventListener("click", () => {
+        if (!current || !current.zip) return;
+        if ($("postalvalCountry")) $("postalvalCountry").value = current.countryCode;
+        $("postalvalInput").value = current.zip;
+        runPostalValidator();
+      });
+    }
+    // 电话 E.164 校验器
+    if ($("phonevalBtn")) {
+      $("phonevalBtn").addEventListener("click", runPhoneValidator);
+      $("phonevalInput").addEventListener("input", runPhoneValidator);
+      $("phonevalInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runPhoneValidator(); } });
+      if ($("phonevalCountry")) $("phonevalCountry").addEventListener("change", () => { if ($("phonevalInput").value.trim()) runPhoneValidator(); });
+      if ($("btnFillPhone")) $("btnFillPhone").addEventListener("click", () => {
+        if (!current) return;
+        const v = (current.phoneVariants && (current.phoneVariants.e164 || current.phoneVariants.intl)) || current.phone || "";
+        if (!v) return;
+        if ($("phonevalCountry")) $("phonevalCountry").value = current.countryCode;
+        $("phonevalInput").value = v;
+        runPhoneValidator();
+      });
+    }
+  }
+
+  /* ================= Track B：场景预设 / 二维码 / vCard / BIN / 校验器 / 离线缓存 ================= */
+
+  /* ---- 场景化预设（内置 6 个 + 自定义本地 Preset） ---- */
+  const CUSTOM_PRESET_KEY = "addr_custom_presets_v1";
+  let activePresetId = "";
+
+  function getCustomPresets() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUSTOM_PRESET_KEY) || "[]");
+      return Array.isArray(raw) ? raw.filter((p) => p && p.id && p.country && META[String(p.country).toUpperCase()]) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveCustomPresets(list) {
+    try { localStorage.setItem(CUSTOM_PRESET_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) { /* ignore */ }
+  }
+
+  function allPresets() {
+    const builtin = ((GEN && GEN.PRESETS) || []).map((p) => Object.assign({ builtin: true }, p));
+    const custom = getCustomPresets().map((p) => Object.assign({ builtin: false }, p));
+    return builtin.concat(custom);
+  }
+
+  function presetLabel(p) {
+    return lang === "zh" ? (p.labelZh || p.labelEn || p.id) : (p.labelEn || p.labelZh || p.id);
+  }
+
+  function renderPresetBar() {
+    const bar = $("presetBar");
+    if (!bar) return;
+    bar.innerHTML = allPresets().map((p) => {
+      const id = ID.escHtml(p.id);
+      const tip = ID.escHtml(lang === "zh" ? (p.descZh || "") : (p.descEn || ""));
+      return `<span class="preset-pill${p.id === activePresetId ? " active" : ""}" title="${tip}">`
+        + `<button type="button" class="preset-apply" data-preset-apply="${id}">${ID.escHtml(presetLabel(p))}</button>`
+        + (p.builtin ? "" : `<button type="button" class="preset-x" data-preset-del="${id}" aria-label="${lang === "zh" ? "删除预设" : "Delete preset"}">×</button>`)
+        + `</span>`;
+    }).join("");
+    bar.querySelectorAll("[data-preset-apply]").forEach((b) => {
+      b.addEventListener("click", () => applyPresetById(b.getAttribute("data-preset-apply")));
+    });
+    bar.querySelectorAll("[data-preset-del]").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!window.confirm(t("preset.deleteConfirm"))) return;
+        const delId = b.getAttribute("data-preset-del");
+        saveCustomPresets(getCustomPresets().filter((p) => p.id !== delId));
+        if (activePresetId === delId) activePresetId = "";
+        renderPresetBar();
+        toast(t("preset.deleted"));
+      });
+    });
+  }
+
+  function saveCurrentPreset() {
+    if (!current) return;
+    const name = (window.prompt(t("preset.savePrompt"), lang === "zh" ? "我的预设" : "My preset") || "").trim();
+    if (!name) return;
+    const stateVal = $("selState") ? $("selState").value : "";
+    const freeStates = ["AK", "DE", "MT", "NH", "OR"];
+    const p = {
+      id: "custom-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 46656).toString(36),
+      labelZh: name.slice(0, 40),
+      labelEn: name.slice(0, 40),
+      descZh: "自定义预设",
+      descEn: "Custom preset",
+      country: currentCountry,
+      state: stateVal,
+      city: $("selCity") ? $("selCity").value : "",
+      taxFree: currentCountry === "US" && freeStates.indexOf(current.state) >= 0,
+      free: currentCountry === "US" && freeStates.indexOf(current.state) >= 0,
+      billingTpl: currentBillingTpl,
+      emailAlias: getCustomEmailAlias(),
+      emailDomain: getCustomEmailDomain(),
+      house: $("chkHouse") ? $("chkHouse").checked : true,
+      unit: $("chkUnit") ? $("chkUnit").checked : false,
+      zip4: $("chkZip4") ? $("chkZip4").checked : false,
+      locks: Array.from(lockedFields),
+      custom: true
+    };
+    const list = getCustomPresets();
+    list.push(p);
+    saveCustomPresets(list);
+    activePresetId = p.id;
+    renderPresetBar();
+    toast(t("preset.saved"));
+  }
+
+  async function applyPresetById(id) {
+    const p = allPresets().find((x) => x.id === id);
+    if (!p) return;
+    activePresetId = id;
+    renderPresetBar();
+    const cc = String(p.country || currentCountry).toUpperCase();
+    if (META[cc] && cc !== currentCountry) {
+      await setCountry(cc);
+    } else if (META[cc] && !DATA[cc]) {
+      try { await ensureCountryData(cc); } catch (e) { /* ignore */ }
+    }
+    if ($("chkHouse")) $("chkHouse").checked = p.house !== undefined ? !!p.house : true;
+    if ($("chkUnit")) $("chkUnit").checked = !!p.unit;
+    if ($("chkZip4")) $("chkZip4").checked = !!p.zip4;
+    const regions = (DATA[currentCountry] && DATA[currentCountry].regions) || {};
+    const stateVal = p.state && regions[p.state] ? p.state : "";
+    if (window._combos) {
+      window._combos.selectState(stateVal);
+      window._combos.selectCity(p.city || "");
+    }
+    if ($("customEmailAlias")) {
+      $("customEmailAlias").value = p.emailAlias || "";
+      persistEmailAlias();
+    }
+    if ($("customEmailDomain")) {
+      const dom = p.emailDomain || "";
+      $("customEmailDomain").value = dom;
+      try {
+        if (dom) localStorage.setItem("addr_custom_email_domain", dom);
+        else localStorage.removeItem("addr_custom_email_domain");
+      } catch (e) { /* ignore */ }
+    }
+    lockedFields.clear();
+    (Array.isArray(p.locks) ? p.locks : []).forEach((k) => lockedFields.add(k));
+    renderLockButtons();
+    if (p.billingTpl) {
+      currentBillingTpl = p.billingTpl;
+      try { localStorage.setItem("addr_billing_tpl", p.billingTpl); } catch (e) { /* ignore */ }
+    }
+    persistFilters();
+    generate({
+      state: stateVal,
+      city: p.city || "",
+      taxFree: !!p.taxFree,
+      free: !!p.taxFree,
+      billing: p.billingTpl || currentBillingTpl,
+      emailAlias: p.emailAlias || ""
+    });
+    toast(t("preset.applied") + " · " + presetLabel(p));
+  }
+
+  /* ---- vCard / Playwright 导出 ---- */
+  function exportVcard(list, filenamePrefix) {
+    const items = Array.isArray(list) ? list : (list ? [list] : (current ? [current] : []));
+    if (!items.length) return;
+    const text = items.map((r) => ID.toVCard(r)).join("\r\n");
+    downloadFile(text, `${filenamePrefix || "contacts"}_${Date.now()}.vcf`, "text/vcard;charset=utf-8");
+    toast(t("toast.vcard"));
+  }
+
+  function exportPlaywrightFixture(list, opts) {
+    const items = Array.isArray(list) ? list : (list ? [list] : (current ? [current] : []));
+    if (!items.length) return "";
+    const meta = Object.assign({
+      name: "IDENTITY_FIXTURES",
+      format: "ts",
+      title: t("doc.title") || "Address Generator",
+      origin: (location.origin && location.origin !== "null") ? location.origin : ""
+    }, opts || {});
+    const code = ID.toPlaywrightFixture(items, meta);
+    const isJson = String(meta.format).toLowerCase() === "json";
+    const base = String(meta.name || "identities").replace(/[^A-Za-z0-9_$.-]/g, "_");
+    downloadFile(code, base + (isJson ? ".json" : ".fixture.ts"), isJson ? "application/json;charset=utf-8" : "text/typescript;charset=utf-8");
+    toast(t("batch.pwExported"));
+    return code;
+  }
+
+  /* ---- 二维码弹窗（分享链接 QR / vCard 联系人 QR） ---- */
+  function openQrModal(initialTab) {
+    if (!current) { toast(t("qr.noData")); return; }
+    let tab = initialTab === "vcard" ? "vcard" : "share";
+    let lastSvg = "";
+    const html = `
+      <div class="seg-tabs qr-tabs" id="qrTabs">
+        <button type="button" class="seg-tab" data-qr-tab="share">${ID.escHtml(t("qr.tabShare"))}</button>
+        <button type="button" class="seg-tab" data-qr-tab="vcard">${ID.escHtml(t("qr.tabVcard"))}</button>
+      </div>
+      <div class="qr-stage" id="qrStage"></div>
+      <div class="qr-meta" id="qrMeta"></div>
+      <div class="qr-actions">
+        <button type="button" class="btn solid" id="btnQrDownload">${ID.escHtml(t("qr.downloadSvg"))}</button>
+        <button type="button" class="btn soft" id="btnQrCopy">${ID.escHtml(t("q.copyAll"))}</button>
+      </div>`;
+    openModal(t("qr.title"), html);
+    // vCard 二维码用紧凑版（≤271 字节，适配 Version 10-L）；复制按钮仍给完整 vCard
+    const textFor = (which, forQr) => {
+      if (which !== "vcard") return buildShareUrl();
+      if (!forQr) return ID.toVCard(current);
+      try { return ID.toVCard(current, { compact: true, maxBytes: 271 }); }
+      catch (e) { return ID.toVCard(current); }
+    };
+    const renderQr = () => {
+      const text = textFor(tab, true);
+      lastSvg = "";
+      // 先试 M，内容偏长时降级到 L（仍无法容纳才显示错误）
+      for (const ec of ["M", "L"]) {
+        try { lastSvg = QR.toSvg(text, { ecc: ec, margin: 4 }); if (lastSvg) break; }
+        catch (e) { lastSvg = ""; }
+      }
+      $("qrStage").innerHTML = lastSvg || `<p>${ID.escHtml(lang === "zh" ? "内容过长，无法生成二维码" : "Content too long for QR")}</p>`;
+      const hint = tab === "vcard" ? t("qr.vcardHint") : t("qr.shareHint");
+      $("qrMeta").textContent = hint + " — " + text.slice(0, 180).replace(/\r?\n/g, " / ") + (text.length > 180 ? "…" : "");
+      document.querySelectorAll("#qrTabs button").forEach((b) => b.classList.toggle("active", b.getAttribute("data-qr-tab") === tab));
+    };
+    document.querySelectorAll("#qrTabs button").forEach((b) => {
+      b.addEventListener("click", () => { tab = b.getAttribute("data-qr-tab"); renderQr(); });
+    });
+    $("btnQrDownload").onclick = () => {
+      if (!lastSvg) { toast(t("qr.noData")); return; }
+      downloadFile('<?xml version="1.0" encoding="UTF-8"?>\n' + lastSvg, "qr_" + tab + "_" + (current.seed || "card") + ".svg", "image/svg+xml;charset=utf-8");
+      toast(t("qr.downloaded"));
+    };
+    $("btnQrCopy").onclick = async () => {
+      const ok = await copyText(textFor(tab, false));
+      toast(ok ? t("qr.copied") : t("toast.copyFail"));
+    };
+    renderQr();
+  }
+
+  /* ---- 信用卡按自定义 BIN 前缀生成 ---- */
+  function generateBinCards() {
+    const binRaw = ($("cgenBin") ? $("cgenBin").value : "").replace(/\D/g, "");
+    const qtyRaw = parseInt($("cgenBinQty") ? $("cgenBinQty").value : "1", 10);
+    const qty = Math.min(Math.max(isNaN(qtyRaw) ? 1 : qtyRaw, 1), 20);
+    if (binRaw.length < 6 || binRaw.length > 8) { toast(t("cgen.binInvalid")); return []; }
+    let list;
+    try {
+      list = CC.generateCardsByBin(binRaw, qty, rngf);
+    } catch (e) { toast(t("cgen.binInvalid")); return []; }
+    ccCards = list.map((c) => {
+      const style = CC_STYLES[c.brand] || { cls: "cc-misc", mark: "" };
+      return {
+        type: c.brand,
+        label: c.cardType,
+        number: c.number,
+        numberFmt: c.formatted,
+        name: c.holderName,
+        validThrough: c.expiry,
+        cvv: c.cvv,
+        cls: style.cls,
+        mark: style.mark
+      };
+    });
+    ccRender();
+    return ccCards;
+  }
+
+  /* ---- 36 国邮编 / 电话 E.164 校验器 ---- */
+  function fillValCountry(sel, prefer) {
+    if (!sel) return;
+    const cur = prefer || sel.value || currentCountry;
+    sel.innerHTML = CC_LIST.map((cc) => {
+      const label = lang === "zh" ? `${META[cc].zh} ${META[cc].name} (${cc})` : `${META[cc].name} (${cc})`;
+      return `<option value="${ID.escHtml(cc)}">${ID.escHtml(label)}</option>`;
+    }).join("");
+    sel.value = CC_LIST.indexOf(cur) >= 0 ? cur : (CC_LIST.indexOf(currentCountry) >= 0 ? currentCountry : "US");
+  }
+
+  function initValidatorCountrySelects() {
+    fillValCountry($("postalvalCountry"), $("postalvalCountry") ? $("postalvalCountry").value : "");
+    fillValCountry($("phonevalCountry"), $("phonevalCountry") ? $("phonevalCountry").value : "");
+  }
+
+  function runPostalValidator() {
+    const inp = $("postalvalInput"), out = $("postalvalResult"), sel = $("postalvalCountry");
+    if (!inp || !out) return;
+    const raw = inp.value.trim();
+    if (!raw) { out.classList.remove("show"); out.innerHTML = ""; return; }
+    const cc = sel ? sel.value : currentCountry;
+    const r = ID.validatePostalCode(raw, cc);
+    out.innerHTML = `<span class="cval-badge ${r.valid ? "ok" : "bad"}">${r.valid
+      ? "✓ " + (lang === "zh" ? "邮编格式有效" : "Valid postal code")
+      : "✗ " + (lang === "zh" ? "邮编格式无效" : "Invalid postal code")}</span>`
+      + `<span class="cval-chip">${ID.escHtml(cc)}</span>`
+      + (r.normalized ? `<span class="cval-chip mono">${ID.escHtml(r.normalized)}</span>` : "")
+      + `<div class="cval-meta"><b>${ID.escHtml(t("postal.expected"))}</b> ${ID.escHtml(r.expected || "")}`
+      + (r.messageZh ? " · " + ID.escHtml(lang === "zh" ? r.messageZh : r.messageEn) : "") + `</div>`;
+    out.classList.add("show");
+  }
+
+  function runPhoneValidator() {
+    const inp = $("phonevalInput"), out = $("phonevalResult"), sel = $("phonevalCountry");
+    if (!inp || !out) return;
+    const raw = inp.value.trim();
+    if (!raw) { out.classList.remove("show"); out.innerHTML = ""; return; }
+    const cc = sel ? sel.value : currentCountry;
+    const r = ID.validatePhoneNumber(raw, cc);
+    out.innerHTML = `<span class="cval-badge ${r.valid ? "ok" : "bad"}">${r.valid
+      ? "✓ " + (lang === "zh" ? "电话格式有效" : "Valid phone")
+      : "✗ " + (lang === "zh" ? "电话格式无效" : "Invalid phone")}</span>`
+      + `<span class="cval-chip">${ID.escHtml(cc)}</span>`
+      + (r.e164 ? `<span class="cval-chip mono">${ID.escHtml(t("phone.e164") + r.e164)}</span>` : "")
+      + `<span class="cval-len">${ID.escHtml(t("phone.digitsLabel"))}${ID.escHtml(String(r.digits || ""))}</span>`
+      + `<div class="cval-meta"><b>${ID.escHtml(t("phone.expected"))}</b> ${ID.escHtml(r.expected || "")}`
+      + (r.messageZh ? " · " + ID.escHtml(lang === "zh" ? r.messageZh : r.messageEn) : "") + `</div>`;
+    out.classList.add("show");
+  }
+
+  /* ---- PWA 离线包预缓存（36 国按需分包） ---- */
+  function setOfflineStatus(text) {
+    const el = $("offlineStatus");
+    if (el) el.textContent = text;
+  }
+
+  function swPostMessage(msg) {
+    if (!("serviceWorker" in navigator)) return false;
+    const ctrl = navigator.serviceWorker.controller;
+    if (ctrl) { ctrl.postMessage(msg); return true; }
+    navigator.serviceWorker.ready.then((reg) => {
+      const target = reg.active || navigator.serviceWorker.controller;
+      if (target) target.postMessage(msg);
+    }).catch(() => {});
+    return true;
+  }
+
+  function queryOfflineCache() {
+    if (!("serviceWorker" in navigator)) { setOfflineStatus(t("offline.unsupported")); return; }
+    setOfflineStatus(t("offline.checking"));
+    swPostMessage({ type: "GET_CACHE_STATUS", countries: CC_LIST });
+  }
+
+  function cacheAllCountries() {
+    if (!("serviceWorker" in navigator)) { setOfflineStatus(t("offline.unsupported")); toast(t("offline.unsupported")); return; }
+    const prog = $("offlineProgress");
+    if (prog) prog.hidden = false;
+    const bar = $("offlineProgressBar");
+    if (bar) bar.style.width = "0%";
+    setOfflineStatus(t("offline.progress").replace("{done}", "0").replace("{total}", String(CC_LIST.length)).replace("{failed}", "0"));
+    swPostMessage({ type: "CACHE_ALL_COUNTRIES", countries: CC_LIST });
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (ev) => {
+      const d = ev.data || {};
+      if (d.type === "CACHE_PROGRESS") {
+        const bar = $("offlineProgressBar");
+        if (bar && d.total) bar.style.width = Math.round((Number(d.done) / Number(d.total)) * 100) + "%";
+        const msg = t("offline.progress").replace("{done}", String(d.done)).replace("{total}", String(d.total)).replace("{failed}", String(d.failed));
+        setOfflineStatus(msg);
+        if (d.phase === "done") {
+          const doneMsg = t("offline.done").replace("{done}", String(d.done)).replace("{total}", String(d.total)).replace("{failed}", String(d.failed));
+          setOfflineStatus(doneMsg);
+          toast(doneMsg);
+        }
+      } else if (d.type === "CACHE_STATUS") {
+        const key = Number(d.cached) >= Number(d.total) ? "offline.ready" : "offline.cached";
+        setOfflineStatus(t(key).replace("{cached}", String(d.cached)).replace("{total}", String(d.total)));
+      }
+    });
   }
 
   /* ================= 全局 API ================= */
@@ -2487,6 +3034,16 @@
       return generateCards(ty, n);
     },
     validateCard(numStr) { return CC.validate(numStr); },
+    generateByBin(prefix, n) {
+      try { return CC.generateCardsByBin(prefix, typeof n === "number" ? n : parseInt(n || 1, 10) || 1, Math.random); }
+      catch (e) { return []; }
+    },
+    validatePostal(postal, cc) { return ID.validatePostalCode(postal, cc || currentCountry); },
+    validatePhone(phone, cc) { return ID.validatePhoneNumber(phone, cc || currentCountry); },
+    toVCard(rec) { return ID.toVCard(rec || current || {}); },
+    toPlaywrightFixture(recs, meta) { return ID.toPlaywrightFixture(recs || (current ? [current] : []), meta || {}); },
+    get presets() { return GEN.PRESETS; },
+    cacheAllCountries() { return cacheAllCountries(); },
     setAmapKey(k) {
       if (k) localStorage.setItem("addr_amap_key", String(k));
       else localStorage.removeItem("addr_amap_key");
@@ -2588,6 +3145,15 @@
       });
     }
 
+    // 邮箱 +alias 子地址标签持久化与即时刷新（Gmail/Googlemail 生效）
+    if ($("customEmailAlias")) {
+      try { $("customEmailAlias").value = localStorage.getItem(EMAIL_ALIAS_KEY) || ""; } catch (e) { /* ignore */ }
+      $("customEmailAlias").addEventListener("change", () => {
+        persistEmailAlias();
+        if (current) rerollSection("profile");
+      });
+    }
+
     // 所有数据行的字段值文本支持点击直接复制
     document.querySelectorAll(".row").forEach((row) => {
       const valEl = row.querySelector(".val");
@@ -2646,6 +3212,10 @@
     }
     if ($("btnShareLink")) $("btnShareLink").addEventListener("click", copyShareLink);
     if ($("btnHeroShare")) $("btnHeroShare").addEventListener("click", copyShareLink);
+    if ($("btnQr")) $("btnQr").addEventListener("click", () => openQrModal("share"));
+    if ($("btnVcard")) $("btnVcard").addEventListener("click", () => exportVcard(current, "contact"));
+    if ($("btnPresetSave")) $("btnPresetSave").addEventListener("click", saveCurrentPreset);
+    if ($("btnCacheAll")) $("btnCacheAll").addEventListener("click", cacheAllCountries);
 
     // 高德 Key 可视化配置 & 一键填表 Bookmarklet
     if ($("btnAmapKey")) $("btnAmapKey").addEventListener("click", openAmapKeyModal);
@@ -2791,6 +3361,8 @@
     $("selCountry").addEventListener("change", (e) => setCountry(e.target.value));
 
     bindCgen();
+    initValidatorCountrySelects();
+    renderPresetBar();
 
     $("hotToggle").addEventListener("click", () => {
       const grid = $("hotCities");
@@ -2905,16 +3477,24 @@ curl "${origin}/api/generate?country=US&amp;free=1&amp;zip4=1"</pre>
       if (p.get("zip4") === "0" && $("chkZip4")) $("chkZip4").checked = false;
     }
     if (p.get("unit") === "0" && $("chkUnit")) $("chkUnit").checked = false;
+    if (p.get("unit") === "1" && $("chkUnit")) $("chkUnit").checked = true;
     if (p.get("amapkey")) localStorage.setItem("addr_amap_key", p.get("amapkey"));
     if (p.get("emailDomain") && $("customEmailDomain")) {
       const dom = p.get("emailDomain").trim().replace(/^@+/, "");
       $("customEmailDomain").value = dom;
       localStorage.setItem("addr_custom_email_domain", dom);
     }
+    if (p.get("emailAlias") && $("customEmailAlias")) {
+      const alias = GEN.sanitizeAlias(p.get("emailAlias"));
+      $("customEmailAlias").value = alias;
+      try { localStorage.setItem(EMAIL_ALIAS_KEY, alias); } catch (e) { /* ignore */ }
+    }
 
     // 注册 PWA Service Worker（仅 http(s) 环境，file:// 安全跳过）
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js").then(() => {
+        setTimeout(queryOfflineCache, 600);
+      }).catch(() => {});
     }
 
     const opts = {};

@@ -21,11 +21,14 @@ VERSIONED_ASSETS = [
     "js/names.js",
     "js/cc_core.js",
     "js/id_core.js",
+    "js/gen_core.js",
+    "js/qr_core.js",
     "js/app.js",
 ]
 
 EXT_FILES = [
     "extension/manifest.json",
+    "extension/shared.js",
     "extension/background.js",
     "extension/popup.html",
     "extension/popup.js",
@@ -45,6 +48,8 @@ SYNC_FILES = [
     "js/names.js",
     "js/cc_core.js",
     "js/id_core.js",
+    "js/gen_core.js",
+    "js/qr_core.js",
     "js/countries_data.js",
     "js/data/core_us.js",
     "extension/adress-autofill-mv3.zip",
